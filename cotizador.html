@@ -375,6 +375,25 @@
     .sheet table.comitems td{padding:4px 8px; border-bottom:1px solid #ece5d3}
     .sheet table.comitems td.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
     .sheet .day-sub{text-align:right; font-family:var(--display); color:var(--gold-dark); font-size:.86rem; padding:6px 8px 0; font-weight:700}
+    /* ═══ Llenado aleatorio (tómbola) ═══ */
+    .plan-toolbar{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap}
+    .plan-toolbar button{padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--gold); color:#fff; font-size:.86rem}
+    .plan-toolbar button:hover{background:var(--gold-dark)}
+    .rand-help{font-size:.84rem; color:var(--text-soft); line-height:1.4; margin-bottom:10px}
+    .rand-cfg{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px}
+    .rand-cfg label{font-size:.84rem; color:var(--gold-dark); font-family:var(--display); display:flex; align-items:center; gap:7px}
+    .rand-cfg input{width:60px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); text-align:center; font-size:.86rem}
+    .rand-mode{font-size:.78rem; color:var(--gold-dark); margin-top:7px; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .rand-mode label{display:flex; align-items:center; gap:4px; cursor:pointer}
+    .rand-mode input{width:auto}
+    .rand-pool{margin-bottom:14px}
+    .rand-pool .rp-title{font-family:var(--display); color:var(--gold-dark); font-size:.86rem; margin-bottom:6px}
+    .rand-chips{display:flex; flex-wrap:wrap; gap:6px; min-height:34px; padding:8px; border:1px dashed var(--line); border-radius:10px; background:var(--bg)}
+    .rand-chip{display:inline-flex; align-items:center; gap:6px; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:4px 6px 4px 11px; font-size:.8rem; color:var(--text)}
+    .rand-chip .rc-p{color:var(--gold-dark); font-size:.74rem; font-variant-numeric:tabular-nums}
+    .rand-chip .rc-x{border:none; background:transparent; color:var(--danger); cursor:pointer; font-size:.9rem; padding:0 3px; border-radius:50%}
+    .rand-chip .rc-x:hover{background:rgba(165,72,47,.12)}
+    .rand-empty{color:var(--text-soft); font-size:.8rem; font-style:italic; align-self:center}
   </style>
 </head>
 <body>
@@ -633,6 +652,7 @@
         </div>
 
         <div id="pl-workspace" hidden>
+          <div class="plan-toolbar"><button type="button" id="pl-rand-open">🎲 Llenado aleatorio</button></div>
           <div class="plan-grid">
             <div class="plan-pick">
               <div class="ph">
@@ -668,6 +688,50 @@
           <button class="btn-cancel" id="pl-close">Cerrar</button>
           <button class="btn-print2" id="pl-print">🖨️ Imprimir</button>
           <button class="btn-add-combo" id="pl-pdf">📄 Descargar PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ MODAL LLENADO ALEATORIO ══════════ -->
+  <div class="modal-overlay" id="rand-modal">
+    <div class="modal-card plan-card">
+      <div class="modal-head"><h3>🎲 Llenado aleatorio</h3><button class="modal-x" id="rand-x" title="Cerrar">✕</button></div>
+      <div class="modal-body">
+        <p class="rand-help">Arma una “tómbola”: elige los platillos y las bebidas que pueden tocar. Al generar, a cada comensal de cada día se le asigna al azar la cantidad que indiques.</p>
+        <div class="rand-cfg">
+          <label>Platillos por comensal <input id="rand-nd" type="number" min="0" max="10" value="1"></label>
+          <label>Bebidas por comensal <input id="rand-nb" type="number" min="0" max="10" value="1"></label>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-pick">
+            <div class="ph">
+              <input id="rand-search" type="search" placeholder="Buscar para agregar a la tómbola…">
+              <div class="rand-mode">Agregar a:
+                <label><input type="radio" name="randmode" value="dishes" checked> 🍽 Platillos</label>
+                <label><input type="radio" name="randmode" value="drinks"> 🥤 Bebidas</label>
+              </div>
+            </div>
+            <div class="plan-pick-list" id="rand-picklist"></div>
+          </div>
+          <div class="plan-edit">
+            <div class="rand-pool">
+              <div class="rp-title">🍽 Platillos en la tómbola (<span id="rand-dcount">0</span>)</div>
+              <div class="rand-chips" id="rand-dishes"></div>
+            </div>
+            <div class="rand-pool">
+              <div class="rp-title">🥤 Bebidas en la tómbola (<span id="rand-bcount">0</span>)</div>
+              <div class="rand-chips" id="rand-drinks"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="modal-actions">
+          <button class="btn-cancel" id="rand-close">Cancelar</button>
+          <button class="btn-print2" id="rand-gen-day">🎲 Solo este día</button>
+          <button class="btn-add-combo" id="rand-gen-all">🎲 Generar todos los días</button>
         </div>
       </div>
     </div>
@@ -1422,11 +1486,11 @@
 
   /* ═══════════ PLAN POR DÍAS / COMENSALES ═══════════ */
   const PLANKEY = "mozza_cotizador_plan";
-  let plan = { cliente:'', empresa:'', start:'', end:'', comensales:4, iva:false, notas:'', days:{} };
+  let plan = { cliente:'', empresa:'', start:'', end:'', comensales:4, iva:false, notas:'', days:{}, pool:{dishes:[],drinks:[]}, randCfg:{nDish:1,nDrink:1} };
   let planActiveDate = '', planActiveCom = 0;
 
   function planLoad(){
-    try{ const raw=localStorage.getItem(PLANKEY); if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object'){ plan=Object.assign({cliente:'',empresa:'',start:'',end:'',comensales:4,iva:false,notas:'',days:{}}, p); if(!plan.days||typeof plan.days!=='object') plan.days={}; } } }catch(e){}
+    try{ const raw=localStorage.getItem(PLANKEY); if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object'){ plan=Object.assign({cliente:'',empresa:'',start:'',end:'',comensales:4,iva:false,notas:'',days:{},pool:{dishes:[],drinks:[]},randCfg:{nDish:1,nDrink:1}}, p); if(!plan.days||typeof plan.days!=='object') plan.days={}; if(!plan.pool||typeof plan.pool!=='object') plan.pool={dishes:[],drinks:[]}; if(!Array.isArray(plan.pool.dishes)) plan.pool.dishes=[]; if(!Array.isArray(plan.pool.drinks)) plan.pool.drinks=[]; if(!plan.randCfg||typeof plan.randCfg!=='object') plan.randCfg={nDish:1,nDrink:1}; } } }catch(e){}
   }
   function planSave(){ try{ localStorage.setItem(PLANKEY, JSON.stringify(plan)); }catch(e){} }
   function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1656,6 +1720,92 @@
       const sheet=holder.querySelector('.sheet'); toast('Generando PDF…');
       html2pdf().set({ margin:[12,12,14,12], filename:planPdfName(), image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0}, jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}, pagebreak:{mode:['css','legacy']} }).from(sheet).save().then(()=>{ holder.remove(); toast('PDF descargado'); }).catch(()=>{ holder.remove(); toast('No se pudo generar el PDF'); });
     });
+  })();
+
+
+  /* ═══════════ LLENADO ALEATORIO (TÓMBOLA) ═══════════ */
+  function randMode(){ const r=document.querySelector('input[name="randmode"]:checked'); return r?r.value:'dishes'; }
+  function randRenderPick(){
+    const q=($('#rand-search').value||'').toLowerCase().trim();
+    const list=$('#rand-picklist'); list.innerHTML='';
+    const items=catAll().filter(i=>{ if(!q) return true; const hay=(i.name+' '+i.cat+' '+(i.search||'')).toLowerCase(); return hay.includes(q); });
+    if(!items.length){ list.innerHTML='<div class="plan-empty">Sin resultados.</div>'; return; }
+    const groups={}; items.forEach(i=>{ (groups[i.cat]=groups[i.cat]||[]).push(i); });
+    Object.keys(groups).forEach(cat=>{
+      const t=document.createElement('div'); t.className='pcat'; t.textContent=cat; list.appendChild(t);
+      groups[cat].forEach(i=>{
+        const r=document.createElement('div'); r.className='pit';
+        r.innerHTML='<span class="pn">'+esc(i.name)+(i.kind==='combo'?' <span style="color:var(--gold);font-size:.72rem">(desde)</span>':'')+'</span><span class="pp">'+money(i.price)+'</span>';
+        r.addEventListener('click', ()=> randAddToPool(i));
+        list.appendChild(r);
+      });
+    });
+  }
+  function randAddToPool(i){
+    const m=randMode();
+    const pool = m==='drinks' ? plan.pool.drinks : plan.pool.dishes;
+    if(pool.some(x=>x.name===i.name)){ toast('Ya está en la tómbola'); return; }
+    pool.push({ name:i.name, price:Number(i.price)||0 });
+    planSave(); randRenderPools();
+    toast(i.name+' → '+(m==='drinks'?'Bebidas':'Platillos'));
+  }
+  function randRenderPools(){
+    const dEl=$('#rand-dishes'), bEl=$('#rand-drinks');
+    const chip=(pool,arr,idx)=>{ const c=document.createElement('span'); c.className='rand-chip';
+      c.innerHTML='<span>'+esc(arr[idx].name)+'</span><span class="rc-p">'+money(arr[idx].price)+'</span><button class="rc-x" type="button" title="Quitar">✕</button>';
+      c.querySelector('.rc-x').addEventListener('click', ()=>{ arr.splice(idx,1); planSave(); randRenderPools(); });
+      return c; };
+    dEl.innerHTML=''; bEl.innerHTML='';
+    if(!plan.pool.dishes.length) dEl.innerHTML='<span class="rand-empty">Vacío — busca y agrega platillos.</span>';
+    else plan.pool.dishes.forEach((_,idx)=> dEl.appendChild(chip(plan.pool.dishes,plan.pool.dishes,idx)));
+    if(!plan.pool.drinks.length) bEl.innerHTML='<span class="rand-empty">Vacío — busca y agrega bebidas.</span>';
+    else plan.pool.drinks.forEach((_,idx)=> bEl.appendChild(chip(plan.pool.drinks,plan.pool.drinks,idx)));
+    $('#rand-dcount').textContent=plan.pool.dishes.length;
+    $('#rand-bcount').textContent=plan.pool.drinks.length;
+  }
+  function randPick(pool,n){
+    if(!pool.length||n<=0) return [];
+    const out=[]; let avail=pool.slice();
+    for(let i=0;i<n;i++){ if(!avail.length) avail=pool.slice(); const idx=Math.floor(Math.random()*avail.length); out.push(avail[idx]); avail.splice(idx,1); }
+    return out;
+  }
+  function planRandomFill(scope){
+    const dishes=plan.pool.dishes||[], drinks=plan.pool.drinks||[];
+    const nD=plan.randCfg.nDish, nB=plan.randCfg.nDrink;
+    if((!dishes.length||nD<=0) && (!drinks.length||nB<=0)){ toast('Agrega platillos o bebidas a la tómbola'); return; }
+    const dates = scope==='day' ? [planActiveDate] : planDates();
+    if(!dates.length){ toast('Genera los días primero'); return; }
+    if(planHasData() && !confirm('Esto reemplazará las selecciones actuales '+(scope==='day'?'de este día':'de todos los días')+'. ¿Continuar?')) return;
+    dates.forEach(dt=>{
+      const day=plan.days[dt]; if(!day) return;
+      for(let c=0;c<day.length;c++){
+        const lines=[];
+        randPick(dishes,nD).forEach(p=> lines.push({name:p.name,qty:1,price:Number(p.price)||0,desc:''}));
+        randPick(drinks,nB).forEach(p=> lines.push({name:p.name,qty:1,price:Number(p.price)||0,desc:''}));
+        day[c]=lines;
+      }
+    });
+    planSave(); randClose(); planRenderAll();
+    toast(scope==='day'?'Día generado al azar':'Todos los días generados al azar');
+  }
+  function randOpen(){
+    if(!Object.keys(plan.days).length){ toast('Primero genera los días (fechas y comensales)'); return; }
+    $('#rand-nd').value=plan.randCfg.nDish; $('#rand-nb').value=plan.randCfg.nDrink;
+    randRenderPick(); randRenderPools();
+    $('#rand-modal').classList.add('open');
+  }
+  function randClose(){ $('#rand-modal').classList.remove('open'); }
+  (function wireRand(){
+    const on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el.addEventListener(ev,fn); };
+    on('pl-rand-open','click',randOpen);
+    on('rand-search','input',randRenderPick);
+    on('rand-x','click',randClose);
+    on('rand-close','click',randClose);
+    on('rand-gen-day','click',()=>planRandomFill('day'));
+    on('rand-gen-all','click',()=>planRandomFill('all'));
+    on('rand-nd','input',()=>{ let v=parseInt($('#rand-nd').value,10); if(!(v>=0))v=0; if(v>10)v=10; plan.randCfg.nDish=v; planSave(); });
+    on('rand-nb','input',()=>{ let v=parseInt($('#rand-nb').value,10); if(!(v>=0))v=0; if(v>10)v=10; plan.randCfg.nDrink=v; planSave(); });
+    const ov=$('#rand-modal'); if(ov) ov.addEventListener('click',(e)=>{ if(e.target.id==='rand-modal') randClose(); });
   })();
 
   /* ═══════════ INIT ═══════════ */
