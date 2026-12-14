@@ -394,6 +394,14 @@
     .rand-chip .rc-x{border:none; background:transparent; color:var(--danger); cursor:pointer; font-size:.9rem; padding:0 3px; border-radius:50%}
     .rand-chip .rc-x:hover{background:rgba(165,72,47,.12)}
     .rand-empty{color:var(--text-soft); font-size:.8rem; font-style:italic; align-self:center}
+    /* Resumen / promedios del plan (PDF) */
+    .sheet .resumen{margin-top:18px; border:1px solid var(--gold-light); border-radius:8px; padding:12px 14px; background:#faf6ec; page-break-inside:avoid}
+    .sheet .resumen .rs-title{font-family:var(--display); color:var(--gold-dark); font-size:.78rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:6px}
+    .sheet .resumen .rs-line{font-size:.86rem; color:#3a3020; line-height:1.5; margin-bottom:10px}
+    .sheet .resumen .rs-grid{display:flex; gap:10px; flex-wrap:wrap}
+    .sheet .resumen .rs-box{flex:1; min-width:120px; text-align:center; background:#fff; border:1px solid #e4dcc8; border-radius:7px; padding:9px 8px}
+    .sheet .resumen .rs-box .rs-n{display:block; font-family:var(--display); color:var(--gold-dark); font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums}
+    .sheet .resumen .rs-box .rs-l{display:block; font-size:.68rem; color:#6b5d3f; text-transform:uppercase; letter-spacing:.05em; margin-top:3px; line-height:1.3}
   </style>
 </head>
 <body>
@@ -644,6 +652,7 @@
           <div class="field" style="justify-content:flex-end">
             <label class="iva-row"><input id="pl-iva" type="checkbox"> Aplicar IVA 16% al total</label>
           </div>
+          <div class="field full"><label class="iva-row"><input id="pl-terms" type="checkbox"> Incluir 2ª hoja: Términos y Condiciones (los mismos del cotizador)</label></div>
           <div class="field full"><label>Comentarios / condiciones (opcional)</label><textarea id="pl-notas" rows="2" placeholder=""></textarea></div>
         </div>
         <div class="plan-gen">
@@ -1486,11 +1495,11 @@
 
   /* ═══════════ PLAN POR DÍAS / COMENSALES ═══════════ */
   const PLANKEY = "mozza_cotizador_plan";
-  let plan = { cliente:'', empresa:'', start:'', end:'', comensales:4, iva:false, notas:'', days:{}, pool:{dishes:[],drinks:[]}, randCfg:{nDish:1,nDrink:1} };
+  let plan = { cliente:'', empresa:'', start:'', end:'', comensales:4, iva:false, terms:true, notas:'', days:{}, pool:{dishes:[],drinks:[]}, randCfg:{nDish:1,nDrink:1} };
   let planActiveDate = '', planActiveCom = 0;
 
   function planLoad(){
-    try{ const raw=localStorage.getItem(PLANKEY); if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object'){ plan=Object.assign({cliente:'',empresa:'',start:'',end:'',comensales:4,iva:false,notas:'',days:{},pool:{dishes:[],drinks:[]},randCfg:{nDish:1,nDrink:1}}, p); if(!plan.days||typeof plan.days!=='object') plan.days={}; if(!plan.pool||typeof plan.pool!=='object') plan.pool={dishes:[],drinks:[]}; if(!Array.isArray(plan.pool.dishes)) plan.pool.dishes=[]; if(!Array.isArray(plan.pool.drinks)) plan.pool.drinks=[]; if(!plan.randCfg||typeof plan.randCfg!=='object') plan.randCfg={nDish:1,nDrink:1}; } } }catch(e){}
+    try{ const raw=localStorage.getItem(PLANKEY); if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object'){ plan=Object.assign({cliente:'',empresa:'',start:'',end:'',comensales:4,iva:false,terms:true,notas:'',days:{},pool:{dishes:[],drinks:[]},randCfg:{nDish:1,nDrink:1}}, p); if(typeof plan.terms!=='boolean') plan.terms=true; if(!plan.days||typeof plan.days!=='object') plan.days={}; if(!plan.pool||typeof plan.pool!=='object') plan.pool={dishes:[],drinks:[]}; if(!Array.isArray(plan.pool.dishes)) plan.pool.dishes=[]; if(!Array.isArray(plan.pool.drinks)) plan.pool.drinks=[]; if(!plan.randCfg||typeof plan.randCfg!=='object') plan.randCfg={nDish:1,nDrink:1}; } } }catch(e){}
   }
   function planSave(){ try{ localStorage.setItem(PLANKEY, JSON.stringify(plan)); }catch(e){} }
   function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1506,6 +1515,13 @@
   function planCurrentLines(){ const day=plan.days[planActiveDate]; if(!day) return null; return day[planActiveCom]||null; }
   function planHasData(){ return Object.values(plan.days).some(day=> day.some(lines=> lines.length)); }
   function planSubtotal(){ let s=0; Object.values(plan.days).forEach(day=> day.forEach(lines=> lines.forEach(l=> s+=l.qty*l.price))); return s; }
+  function planStats(){
+    let cenas=0, items=0;
+    Object.values(plan.days).forEach(day=> day.forEach(com=>{ if(com.length){ cenas++; com.forEach(l=> items+=l.qty); } }));
+    const sub=planSubtotal(), iva=plan.iva?sub*IVA_RATE:0, total=sub+iva;
+    const days=Object.keys(plan.days).length;
+    return { cenas, items, sub, iva, total, avg: cenas? total/cenas : 0, days };
+  }
 
   function planRegenerate(){
     plan.cliente=$('#pl-cliente').value.trim();
@@ -1599,11 +1615,11 @@
     box.innerHTML=html; planRenderGrand();
   }
   function planRenderGrand(){
-    const sub=planSubtotal(); const iva=plan.iva?sub*IVA_RATE:0; const total=sub+iva;
-    const brk=$('#pl-grandbreak');
-    if(plan.iva){ brk.innerHTML='<div class="gb"><span>Subtotal</span><span>'+money(sub)+'</span></div><div class="gb"><span>IVA 16%</span><span>'+money(iva)+'</span></div>'; }
-    else { brk.innerHTML=''; }
-    $('#pl-grand').textContent=money(total);
+    const st=planStats(); const brk=$('#pl-grandbreak'); let h='';
+    if(plan.iva){ h+='<div class="gb"><span>Subtotal</span><span>'+money(st.sub)+'</span></div><div class="gb"><span>IVA 16%</span><span>'+money(st.iva)+'</span></div>'; }
+    if(st.cenas){ h+='<div class="gb" style="color:var(--gold-dark);font-family:var(--display)"><span>'+st.cenas+' cena(s) · '+st.items+' artículo(s)</span><span>Prom. '+money(st.avg)+' / cena</span></div>'; }
+    brk.innerHTML=h;
+    $('#pl-grand').textContent=money(st.total);
   }
   function planRenderAll(){ planRenderDays(); planRenderComs(); planRenderLines(); planRenderSubs(); }
 
@@ -1641,6 +1657,18 @@
     const ivaRow=plan.iva?'<div class="r"><span>IVA 16%</span><span>'+money(iva)+'</span></div>':'';
     const notas=plan.notas?'<div class="notes"><span class="b">Comentarios / condiciones</span>'+esc(plan.notas).replace(/\n/g,'<br>')+'</div>':'';
     const rango=dates.length?(fechaLarga(dates[0])+' – '+fechaLarga(dates[dates.length-1])):'Por definir';
+    const st=planStats();
+    const resumen=st.cenas?`
+      <div class="resumen">
+        <div class="rs-title">Resumen del plan</div>
+        <div class="rs-line">Con gusto preparamos <b>${st.cenas} cena(s)</b> —cada una con su platillo y bebida por comensal— a lo largo de <b>${st.days} día(s)</b>, sirviendo en total <b>${st.items} artículo(s)</b>.</div>
+        <div class="rs-grid">
+          <div class="rs-box"><span class="rs-n">${money(st.total)}</span><span class="rs-l">Total del plan${plan.iva?' (IVA incl.)':''}</span></div>
+          <div class="rs-box"><span class="rs-n">${st.cenas}</span><span class="rs-l">Cenas en total</span></div>
+          <div class="rs-box"><span class="rs-n">${st.items}</span><span class="rs-l">Artículos (platillos + bebidas)</span></div>
+          <div class="rs-box"><span class="rs-n">${money(st.avg)}</span><span class="rs-l">Costo promedio por cena</span></div>
+        </div>
+      </div>`:'';
     return `
     <div class="sheet">
       <div class="lh">
@@ -1666,12 +1694,24 @@
         ${ivaRow}
         <div class="r grand"><span>Total</span><span>${money(total)}</span></div>
       </div>
+      ${resumen}
       ${notas}
       <div class="foot">
         <span class="thanks">¡Gracias por su preferencia!</span>
         ${esc(BIZ.name)} — ${esc(BIZ.tagline)} · ${esc(BIZ.phone)}<br>
         Cotización válida por 15 días. Precios en pesos mexicanos (MXN).
       </div>
+      ${ (plan.terms!==false && termsLines().length) ? `
+      <div class="page2">
+        <div class="lh2">
+          <img class="lh2-logo" src="${LOGO_SEPIA}" alt="Mozzafiato">
+          <div class="p2-title">Términos y Condiciones</div>
+          <div class="p2-sub">Plan de alimentos${plan.cliente?' · '+esc(plan.cliente):''}</div>
+        </div>
+        <ol class="terms">${ termsLines().map(l=>`<li>${esc(l)}</li>`).join('') }</ol>
+        <div class="p2-sign"><div class="line"></div>Nombre y firma de conformidad</div>
+        <div class="p2-foot">${esc(BIZ.name)} — ${esc(BIZ.tagline)} · ${esc(BIZ.phone)}</div>
+      </div>` : '' }
     </div>`;
   }
   function planPdfName(){ return 'plan-'+(slug(plan.cliente)||'mozzafiato')+'.pdf'; }
@@ -1680,7 +1720,7 @@
     planLoad();
     $('#pl-cliente').value=plan.cliente||''; $('#pl-empresa').value=plan.empresa||'';
     $('#pl-start').value=plan.start||''; $('#pl-end').value=plan.end||'';
-    $('#pl-com').value=plan.comensales||4; $('#pl-iva').checked=!!plan.iva; $('#pl-notas').value=plan.notas||'';
+    $('#pl-com').value=plan.comensales||4; $('#pl-iva').checked=!!plan.iva; $('#pl-terms').checked=plan.terms!==false; $('#pl-notas').value=plan.notas||'';
     const dates=planDates();
     if(dates.length && Object.keys(plan.days).length){
       if(!dates.includes(planActiveDate)) planActiveDate=dates[0];
@@ -1698,6 +1738,7 @@
     on('btn-plan','click',planOpen);
     on('pl-generar','click',planRegenerate);
     on('pl-iva','change',()=>{ plan.iva=$('#pl-iva').checked; planSave(); planRenderGrand(); });
+    on('pl-terms','change',()=>{ plan.terms=$('#pl-terms').checked; planSave(); });
     on('pl-cliente','input',()=>{ plan.cliente=$('#pl-cliente').value; planSave(); });
     on('pl-empresa','input',()=>{ plan.empresa=$('#pl-empresa').value; planSave(); });
     on('pl-notas','input',()=>{ plan.notas=$('#pl-notas').value; planSave(); });
@@ -1718,7 +1759,7 @@
       holder.style.cssText='position:absolute; left:0; top:0; width:760px; background:#fff; z-index:-1';
       holder.innerHTML=buildPlanSheet(); document.body.appendChild(holder);
       const sheet=holder.querySelector('.sheet'); toast('Generando PDF…');
-      html2pdf().set({ margin:[12,12,14,12], filename:planPdfName(), image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0}, jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}, pagebreak:{mode:['css','legacy']} }).from(sheet).save().then(()=>{ holder.remove(); toast('PDF descargado'); }).catch(()=>{ holder.remove(); toast('No se pudo generar el PDF'); });
+      html2pdf().set({ margin:[12,12,14,12], filename:planPdfName(), image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0}, jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}, pagebreak:{mode:['css','legacy'],before:'.page2'} }).from(sheet).save().then(()=>{ holder.remove(); toast('PDF descargado'); }).catch(()=>{ holder.remove(); toast('No se pudo generar el PDF'); });
     });
   })();
 
