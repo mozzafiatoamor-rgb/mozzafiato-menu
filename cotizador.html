@@ -306,6 +306,75 @@
     .sheet .page2 .p2-sign{ width:280px; margin:44px auto 0; text-align:center; font-size:.76rem; color:#6b5d3f; }
     .sheet .page2 .p2-sign .line{ border-top:1px solid #6b5d3f; margin-bottom:6px; height:34px; }
     .sheet .page2 .p2-foot{ margin-top:28px; text-align:center; font-size:.72rem; color:#8a7b57; font-style:italic; }
+    /* ═══════════ PLAN POR DÍAS / COMENSALES ═══════════ */
+    .plan-card{max-width:960px}
+    .plan-setup{display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-bottom:6px}
+    .plan-setup .field{display:flex; flex-direction:column; gap:4px}
+    .plan-setup .field.full{grid-column:1/-1}
+    .plan-setup label{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--gold-dark); font-family:var(--display)}
+    .plan-setup input, .plan-setup textarea{width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:.92rem; outline:none}
+    .plan-setup input:focus, .plan-setup textarea:focus{border-color:var(--gold)}
+    .plan-setup .iva-row{display:flex; align-items:center; gap:8px; font-size:.88rem; color:var(--text-soft)}
+    .plan-setup .iva-row input{width:auto}
+    .plan-gen{display:flex; gap:10px; margin:12px 0 4px; flex-wrap:wrap}
+    .plan-gen button{padding:10px 16px; border-radius:11px; border:none; font-size:.9rem; background:var(--gold-dark); color:#f3ecd9}
+    .plan-gen .ghost{background:var(--bg2); color:var(--gold-dark); border:1px solid var(--line)}
+    .plan-grid{display:grid; grid-template-columns:300px 1fr; gap:14px; margin-top:10px}
+    @media(max-width:760px){ .plan-grid{grid-template-columns:1fr} .plan-setup{grid-template-columns:1fr} }
+    .plan-pick{border:1px solid var(--line); border-radius:12px; background:var(--bg); display:flex; flex-direction:column; max-height:60vh}
+    .plan-pick .ph{padding:10px 12px; border-bottom:1px solid var(--line)}
+    .plan-pick .ph input{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--white); font-size:.88rem; outline:none}
+    .plan-pick .ph .pick-into{font-size:.74rem; color:var(--gold-dark); margin-top:6px; font-family:var(--display)}
+    .plan-pick-list{overflow:auto; padding:4px 6px}
+    .plan-pick-list .pcat{font-family:var(--display); color:var(--gold); font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; padding:8px 6px 3px}
+    .plan-pick-list .pit{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 7px; border-radius:8px; cursor:pointer}
+    .plan-pick-list .pit:hover{background:var(--bg2)}
+    .plan-pick-list .pit .pn{font-size:.85rem; color:var(--text); line-height:1.25}
+    .plan-pick-list .pit .pp{font-size:.8rem; color:var(--gold-dark); white-space:nowrap; font-variant-numeric:tabular-nums}
+    .plan-edit{min-width:0}
+    .plan-days{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+    .plan-tab{padding:7px 11px; border-radius:9px; border:1px solid var(--line); background:var(--bg); font-size:.82rem; color:var(--gold-dark)}
+    .plan-tab.active{background:var(--gold-dark); color:#f3ecd9; border-color:var(--gold-dark)}
+    .plan-coms{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+    .plan-ctab{padding:6px 12px; border-radius:20px; border:1px solid var(--line); background:var(--bg); font-size:.82rem; color:var(--text)}
+    .plan-ctab.active{background:var(--gold); color:#fff; border-color:var(--gold)}
+    .plan-ctab .cst{font-size:.72rem; opacity:.85; margin-left:4px}
+    .plan-panel{border:1px solid var(--line); border-radius:12px; background:var(--white); padding:12px}
+    .plan-panel .pp-head{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+    .plan-panel .pp-head .pp-t{font-family:var(--display); color:var(--gold-dark); font-size:1rem}
+    .plan-copy{display:flex; gap:6px; flex-wrap:wrap}
+    .plan-copy button{padding:5px 9px; border-radius:8px; border:1px solid var(--line); background:var(--bg); font-size:.74rem; color:var(--gold-dark)}
+    .plan-copy button:hover{background:var(--bg2)}
+    .plan-line{display:flex; align-items:center; gap:7px; padding:6px 0; border-bottom:1px solid var(--line)}
+    .plan-line .pl-name{flex:1; min-width:0; font-size:.86rem; line-height:1.25; word-break:break-word}
+    .plan-line .pl-qty{width:46px; padding:5px; border:1px solid var(--line); border-radius:7px; text-align:center; background:var(--bg); font-size:.82rem}
+    .plan-line .pl-price{width:84px; padding:5px; border:1px solid var(--line); border-radius:7px; text-align:right; background:var(--bg); font-size:.82rem; font-variant-numeric:tabular-nums}
+    .plan-line .pl-imp{width:92px; text-align:right; font-size:.84rem; color:var(--gold-dark); font-variant-numeric:tabular-nums; white-space:nowrap}
+    .plan-line .pl-del{border:none; background:transparent; color:var(--danger); font-size:.95rem; padding:2px 5px; border-radius:6px}
+    .plan-line .pl-del:hover{background:rgba(165,72,47,.1)}
+    .plan-empty{color:var(--text-soft); font-size:.84rem; font-style:italic; padding:14px 2px; text-align:center}
+    .plan-subs{margin-top:10px; font-size:.9rem}
+    .plan-subs .r{display:flex; justify-content:space-between; padding:3px 2px}
+    .plan-subs .r.com{color:var(--gold-dark); font-family:var(--display)}
+    .plan-subs .r.day{border-top:1px solid var(--line); margin-top:4px; padding-top:7px; font-family:var(--display); color:var(--gold-dark); font-weight:700}
+    .plan-grand{margin-top:12px; padding:12px 14px; background:var(--bg2); border-radius:12px; border:1px solid var(--line)}
+    .plan-grand .g-break{font-size:.82rem; color:var(--text-soft); display:flex; flex-direction:column; gap:2px; margin-bottom:6px}
+    .plan-grand .g-break .gb{display:flex; justify-content:space-between}
+    .plan-grand .g-break:empty{display:none; margin:0}
+    .plan-grand .g-tot{display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid var(--gold-light); padding-top:7px}
+    .plan-grand .g-l{font-family:var(--display); color:var(--gold-dark); font-size:.88rem; text-transform:uppercase; letter-spacing:.06em}
+    .plan-grand .g-v{font-family:var(--display); color:var(--gold-dark); font-size:1.5rem; font-weight:700}
+    .btn-plan{background:var(--gold); color:#fff; grid-column:1 / -1}
+    .btn-plan:hover{background:var(--gold-dark)}
+    /* Hoja PDF del plan */
+    .sheet .day-block{margin-top:18px; page-break-inside:auto}
+    .sheet .day-head{background:var(--gold-dark); color:#f3ecd9; padding:7px 12px; font-family:var(--display); font-size:.95rem; letter-spacing:.03em; border-radius:4px}
+    .sheet .com-block{margin:12px 0 6px; page-break-inside:avoid}
+    .sheet .com-title{font-family:var(--display); color:var(--gold-dark); font-size:.9rem; border-bottom:1px solid var(--gold-light); padding-bottom:3px; margin-bottom:4px; display:flex; justify-content:space-between}
+    .sheet table.comitems{width:100%; border-collapse:collapse; font-size:.82rem}
+    .sheet table.comitems td{padding:4px 8px; border-bottom:1px solid #ece5d3}
+    .sheet table.comitems td.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+    .sheet .day-sub{text-align:right; font-family:var(--display); color:var(--gold-dark); font-size:.86rem; padding:6px 8px 0; font-weight:700}
   </style>
 </head>
 <body>
@@ -409,6 +478,7 @@
           </div>
 
           <div class="actions">
+            <button class="btn-plan" id="btn-plan">📅 Plan por días (evento largo)</button>
             <button class="btn-save" id="btn-save">💾 Guardar cotización</button>
             <button class="btn-print" id="btn-pdf">📄 Descargar PDF</button>
             <button class="btn-print2" id="btn-print">🖨️ Imprimir</button>
@@ -535,6 +605,69 @@
         <div class="modal-actions">
           <button class="btn-cancel" id="mv-copy">Copiar →</button>
           <button class="btn-add-combo" id="mv-move">Mover →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════ MODAL PLAN POR DÍAS / COMENSALES ══════════ -->
+  <div class="modal-overlay" id="plan-modal">
+    <div class="modal-card plan-card">
+      <div class="modal-head"><h3>📅 Plan por días y comensales</h3><button class="modal-x" id="plan-x" title="Cerrar">✕</button></div>
+      <div class="modal-body">
+        <div class="plan-setup">
+          <div class="field"><label>Cliente</label><input id="pl-cliente" type="text" placeholder="Nombre del cliente"></div>
+          <div class="field"><label>Empresa / evento (opcional)</label><input id="pl-empresa" type="text" placeholder=""></div>
+          <div class="field"><label>Fecha inicio</label><input id="pl-start" type="date"></div>
+          <div class="field"><label>Fecha fin</label><input id="pl-end" type="date"></div>
+          <div class="field"><label>Comensales por día</label><input id="pl-com" type="number" min="1" max="50" value="4"></div>
+          <div class="field" style="justify-content:flex-end">
+            <label class="iva-row"><input id="pl-iva" type="checkbox"> Aplicar IVA 16% al total</label>
+          </div>
+          <div class="field full"><label>Comentarios / condiciones (opcional)</label><textarea id="pl-notas" rows="2" placeholder=""></textarea></div>
+        </div>
+        <div class="plan-gen">
+          <button type="button" id="pl-generar">Generar días</button>
+          <span id="pl-geninfo" style="font-size:.78rem; color:var(--text-soft); align-self:center"></span>
+        </div>
+
+        <div id="pl-workspace" hidden>
+          <div class="plan-grid">
+            <div class="plan-pick">
+              <div class="ph">
+                <input id="pl-search" type="search" placeholder="Buscar platillo para agregar…">
+                <div class="pick-into" id="pl-into"></div>
+              </div>
+              <div class="plan-pick-list" id="pl-picklist"></div>
+            </div>
+            <div class="plan-edit">
+              <div class="plan-days" id="pl-days"></div>
+              <div class="plan-coms" id="pl-coms"></div>
+              <div class="plan-panel">
+                <div class="pp-head">
+                  <div class="pp-t" id="pl-panel-title">—</div>
+                  <div class="plan-copy">
+                    <button type="button" id="pl-copy-com">⧉ Copiar a demás comensales del día</button>
+                    <button type="button" id="pl-copy-day">⧉ Copiar día a todos los días</button>
+                  </div>
+                </div>
+                <div id="pl-lines"></div>
+              </div>
+              <div class="plan-subs" id="pl-subs"></div>
+            </div>
+          </div>
+          <div class="plan-grand">
+            <div class="g-break" id="pl-grandbreak"></div>
+            <div class="g-tot"><span class="g-l">Total general del plan</span><span class="g-v" id="pl-grand">$0.00</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="modal-actions">
+          <button class="btn-cancel" id="pl-close">Cerrar</button>
+          <button class="btn-print2" id="pl-print">🖨️ Imprimir</button>
+          <button class="btn-add-combo" id="pl-pdf">📄 Descargar PDF</button>
         </div>
       </div>
     </div>
@@ -1285,6 +1418,245 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   let toastT;
   function toast(m){ const el=$('#toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1600); }
+
+
+  /* ═══════════ PLAN POR DÍAS / COMENSALES ═══════════ */
+  const PLANKEY = "mozza_cotizador_plan";
+  let plan = { cliente:'', empresa:'', start:'', end:'', comensales:4, iva:false, notas:'', days:{} };
+  let planActiveDate = '', planActiveCom = 0;
+
+  function planLoad(){
+    try{ const raw=localStorage.getItem(PLANKEY); if(raw){ const p=JSON.parse(raw); if(p&&typeof p==='object'){ plan=Object.assign({cliente:'',empresa:'',start:'',end:'',comensales:4,iva:false,notas:'',days:{}}, p); if(!plan.days||typeof plan.days!=='object') plan.days={}; } } }catch(e){}
+  }
+  function planSave(){ try{ localStorage.setItem(PLANKEY, JSON.stringify(plan)); }catch(e){} }
+  function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function planDates(){
+    if(!plan.start||!plan.end) return [];
+    const a=new Date(plan.start+'T00:00:00'), b=new Date(plan.end+'T00:00:00');
+    if(isNaN(a)||isNaN(b)||b<a) return [];
+    const out=[]; let d=new Date(a), g=0;
+    while(d<=b && g<400){ out.push(ymd(d)); d.setDate(d.getDate()+1); g++; }
+    return out;
+  }
+  function shortDate(dt){ try{ return new Date(dt+'T00:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}); }catch(e){ return dt; } }
+  function planCurrentLines(){ const day=plan.days[planActiveDate]; if(!day) return null; return day[planActiveCom]||null; }
+  function planHasData(){ return Object.values(plan.days).some(day=> day.some(lines=> lines.length)); }
+  function planSubtotal(){ let s=0; Object.values(plan.days).forEach(day=> day.forEach(lines=> lines.forEach(l=> s+=l.qty*l.price))); return s; }
+
+  function planRegenerate(){
+    plan.cliente=$('#pl-cliente').value.trim();
+    plan.empresa=$('#pl-empresa').value.trim();
+    plan.start=$('#pl-start').value; plan.end=$('#pl-end').value;
+    plan.notas=$('#pl-notas').value; plan.iva=$('#pl-iva').checked;
+    let n=parseInt($('#pl-com').value,10); if(!(n>=1)) n=1; if(n>50) n=50; plan.comensales=n;
+    const dates=planDates();
+    if(!dates.length){ toast('Revisa las fechas (inicio y fin)'); return; }
+    const nd={};
+    dates.forEach(dt=>{ const prev=plan.days[dt]||[]; const arr=[]; for(let i=0;i<n;i++) arr.push(prev[i]?prev[i]:[]); nd[dt]=arr; });
+    plan.days=nd;
+    if(!dates.includes(planActiveDate)) planActiveDate=dates[0];
+    if(planActiveCom>=n) planActiveCom=0;
+    planSave();
+    $('#pl-workspace').hidden=false;
+    $('#pl-geninfo').textContent=dates.length+' día(s) × '+n+' comensal(es)';
+    planRenderPick(); planRenderAll();
+  }
+
+  function planRenderPick(){
+    const q=($('#pl-search').value||'').toLowerCase().trim();
+    const list=$('#pl-picklist'); list.innerHTML='';
+    const items=catAll().filter(i=>{ if(!q) return true; const hay=(i.name+' '+i.cat+' '+(i.search||'')).toLowerCase(); return hay.includes(q); });
+    if(!items.length){ list.innerHTML='<div class="plan-empty">Sin resultados.</div>'; return; }
+    const groups={}; items.forEach(i=>{ (groups[i.cat]=groups[i.cat]||[]).push(i); });
+    Object.keys(groups).forEach(cat=>{
+      const t=document.createElement('div'); t.className='pcat'; t.textContent=cat; list.appendChild(t);
+      groups[cat].forEach(i=>{
+        const r=document.createElement('div'); r.className='pit';
+        r.innerHTML='<span class="pn">'+esc(i.name)+(i.kind==='combo'?' <span style="color:var(--gold);font-size:.72rem">(desde)</span>':'')+'</span><span class="pp">'+money(i.price)+'</span>';
+        r.addEventListener('click', ()=> planAddDish(i));
+        list.appendChild(r);
+      });
+    });
+  }
+  function planAddDish(i){
+    const lines=planCurrentLines();
+    if(!lines){ toast('Genera los días primero'); return; }
+    lines.push({ name:i.name, qty:1, price:Number(i.price)||0, desc:i.desc||'' });
+    planSave(); planRenderLines(); planRenderComs(); planRenderSubs();
+    toast(i.name+' → Comensal '+(planActiveCom+1));
+  }
+
+  function planRenderDays(){
+    const dates=planDates(), box=$('#pl-days'); box.innerHTML='';
+    dates.forEach((dt,idx)=>{
+      const b=document.createElement('button'); b.type='button'; b.className='plan-tab'+(dt===planActiveDate?' active':'');
+      b.textContent='Día '+(idx+1)+' · '+shortDate(dt);
+      b.addEventListener('click', ()=>{ planActiveDate=dt; if(planActiveCom>=(plan.days[dt]||[]).length) planActiveCom=0; planRenderAll(); });
+      box.appendChild(b);
+    });
+  }
+  function planRenderComs(){
+    const box=$('#pl-coms'); box.innerHTML='';
+    const day=plan.days[planActiveDate]||[];
+    day.forEach((lines,i)=>{
+      const b=document.createElement('button'); b.type='button'; b.className='plan-ctab'+(i===planActiveCom?' active':'');
+      const st=lines.reduce((s,l)=>s+(l.qty*l.price),0);
+      b.innerHTML='Comensal '+(i+1)+'<span class="cst">'+money(st)+'</span>';
+      b.addEventListener('click', ()=>{ planActiveCom=i; planRenderAll(); });
+      box.appendChild(b);
+    });
+  }
+  function planRenderLines(){
+    const wrap=$('#pl-lines'); wrap.innerHTML='';
+    const dates=planDates();
+    $('#pl-panel-title').textContent = planActiveDate ? ('Día '+(dates.indexOf(planActiveDate)+1)+' · '+fechaLarga(planActiveDate)+' — Comensal '+(planActiveCom+1)) : '—';
+    $('#pl-into').textContent = planActiveDate ? ('Agregando a: Comensal '+(planActiveCom+1)+' · '+shortDate(planActiveDate)) : '';
+    const lines=planCurrentLines();
+    if(!lines||!lines.length){ wrap.innerHTML='<div class="plan-empty">Sin platillos. Busca a la izquierda y da clic para agregar.</div>'; return; }
+    lines.forEach((l,idx)=>{
+      const row=document.createElement('div'); row.className='plan-line';
+      row.innerHTML='<span class="pl-name">'+esc(l.name)+'</span>'
+        +'<input class="pl-qty" type="number" min="1" value="'+l.qty+'">'
+        +'<input class="pl-price" type="number" min="0" step="0.5" value="'+l.price+'">'
+        +'<span class="pl-imp">'+money(l.qty*l.price)+'</span>'
+        +'<button class="pl-del" type="button" title="Quitar">✕</button>';
+      const q=row.querySelector('.pl-qty'), p=row.querySelector('.pl-price');
+      q.addEventListener('input', ()=>{ l.qty=Math.max(1,parseInt(q.value,10)||1); row.querySelector('.pl-imp').textContent=money(l.qty*l.price); planSave(); planRenderComs(); planRenderSubs(); });
+      p.addEventListener('input', ()=>{ l.price=Math.max(0,parseFloat(p.value)||0); row.querySelector('.pl-imp').textContent=money(l.qty*l.price); planSave(); planRenderComs(); planRenderSubs(); });
+      row.querySelector('.pl-del').addEventListener('click', ()=>{ lines.splice(idx,1); planSave(); planRenderLines(); planRenderComs(); planRenderSubs(); });
+      wrap.appendChild(row);
+    });
+  }
+  function planRenderSubs(){
+    const box=$('#pl-subs'); const day=plan.days[planActiveDate]||[]; let html='';
+    day.forEach((lines,i)=>{ const st=lines.reduce((s,l)=>s+(l.qty*l.price),0); html+='<div class="r com"><span>Comensal '+(i+1)+'</span><span>'+money(st)+'</span></div>'; });
+    const dsub=day.reduce((s,lines)=>s+lines.reduce((a,l)=>a+(l.qty*l.price),0),0);
+    html+='<div class="r day"><span>Subtotal del día</span><span>'+money(dsub)+'</span></div>';
+    box.innerHTML=html; planRenderGrand();
+  }
+  function planRenderGrand(){
+    const sub=planSubtotal(); const iva=plan.iva?sub*IVA_RATE:0; const total=sub+iva;
+    const brk=$('#pl-grandbreak');
+    if(plan.iva){ brk.innerHTML='<div class="gb"><span>Subtotal</span><span>'+money(sub)+'</span></div><div class="gb"><span>IVA 16%</span><span>'+money(iva)+'</span></div>'; }
+    else { brk.innerHTML=''; }
+    $('#pl-grand').textContent=money(total);
+  }
+  function planRenderAll(){ planRenderDays(); planRenderComs(); planRenderLines(); planRenderSubs(); }
+
+  function planCopyComToDay(){
+    const day=plan.days[planActiveDate]; if(!day||!day.length) return;
+    const src=day[planActiveCom]||[];
+    for(let i=0;i<day.length;i++){ if(i!==planActiveCom) day[i]=src.map(l=>({name:l.name,qty:l.qty,price:l.price,desc:l.desc})); }
+    planSave(); planRenderAll(); toast('Copiado a los demás comensales del día');
+  }
+  function planCopyDayToAll(){
+    const src=plan.days[planActiveDate]; if(!src) return;
+    Object.keys(plan.days).forEach(dt=>{ if(dt!==planActiveDate) plan.days[dt]=src.map(com=> com.map(l=>({name:l.name,qty:l.qty,price:l.price,desc:l.desc}))); });
+    planSave(); planRenderAll(); toast('Día copiado a todos los días');
+  }
+
+  function buildPlanSheet(){
+    const dates=planDates(); const sub=planSubtotal(); const iva=plan.iva?sub*IVA_RATE:0; const total=sub+iva;
+    let body='';
+    dates.forEach((dt,idx)=>{
+      const day=plan.days[dt]||[]; let dsub=0;
+      let h='<div class="day-block"><div class="day-head">Día '+(idx+1)+' — '+esc(fechaLarga(dt))+'</div>';
+      day.forEach((lines,ci)=>{
+        const st=lines.reduce((s,l)=>s+(l.qty*l.price),0); dsub+=st;
+        h+='<div class="com-block"><div class="com-title"><span>Comensal '+(ci+1)+'</span><span>'+money(st)+'</span></div>';
+        if(lines.length){
+          h+='<table class="comitems"><tbody>';
+          lines.forEach(l=>{ h+='<tr><td>'+esc(l.name)+'</td><td class="num">'+l.qty+'</td><td class="num">'+money(l.price)+'</td><td class="num">'+money(l.qty*l.price)+'</td></tr>'; });
+          h+='</tbody></table>';
+        } else { h+='<div style="font-size:.78rem;color:#8a7b57;font-style:italic;padding:3px 8px">Sin platillos</div>'; }
+        h+='</div>';
+      });
+      h+='<div class="day-sub">Subtotal del día: '+money(dsub)+'</div></div>';
+      body+=h;
+    });
+    const ivaRow=plan.iva?'<div class="r"><span>IVA 16%</span><span>'+money(iva)+'</span></div>':'';
+    const notas=plan.notas?'<div class="notes"><span class="b">Comentarios / condiciones</span>'+esc(plan.notas).replace(/\n/g,'<br>')+'</div>':'';
+    const rango=dates.length?(fechaLarga(dates[0])+' – '+fechaLarga(dates[dates.length-1])):'Por definir';
+    return `
+    <div class="sheet">
+      <div class="lh">
+        <img class="lh-logo" src="${LOGO_SEPIA}" alt="Mozzafiato">
+        <div class="contact">${esc(BIZ.address)} · Tel. ${esc(BIZ.phone)}</div>
+        <div class="docline"><span class="word">PLAN DE ALIMENTOS</span> &nbsp;·&nbsp; ${hoyLargo()}</div>
+      </div>
+      <div class="meta">
+        <div class="meta-box">
+          <span class="b">Cliente</span>
+          <div class="v">${esc(plan.cliente||'—')}</div>
+          ${plan.empresa?`<div class="v">${esc(plan.empresa)}</div>`:''}
+        </div>
+        <div class="meta-box" style="text-align:right">
+          <span class="b">Periodo</span>
+          <div class="v">${esc(rango)}</div>
+          <div class="v">${dates.length} día(s) · ${plan.comensales} comensal(es)/día</div>
+        </div>
+      </div>
+      ${body}
+      <div class="sum">
+        <div class="r"><span>Subtotal</span><span>${money(sub)}</span></div>
+        ${ivaRow}
+        <div class="r grand"><span>Total</span><span>${money(total)}</span></div>
+      </div>
+      ${notas}
+      <div class="foot">
+        <span class="thanks">¡Gracias por su preferencia!</span>
+        ${esc(BIZ.name)} — ${esc(BIZ.tagline)} · ${esc(BIZ.phone)}<br>
+        Cotización válida por 15 días. Precios en pesos mexicanos (MXN).
+      </div>
+    </div>`;
+  }
+  function planPdfName(){ return 'plan-'+(slug(plan.cliente)||'mozzafiato')+'.pdf'; }
+
+  function planOpen(){
+    planLoad();
+    $('#pl-cliente').value=plan.cliente||''; $('#pl-empresa').value=plan.empresa||'';
+    $('#pl-start').value=plan.start||''; $('#pl-end').value=plan.end||'';
+    $('#pl-com').value=plan.comensales||4; $('#pl-iva').checked=!!plan.iva; $('#pl-notas').value=plan.notas||'';
+    const dates=planDates();
+    if(dates.length && Object.keys(plan.days).length){
+      if(!dates.includes(planActiveDate)) planActiveDate=dates[0];
+      if(planActiveCom>=(plan.days[planActiveDate]||[]).length) planActiveCom=0;
+      $('#pl-workspace').hidden=false;
+      $('#pl-geninfo').textContent=dates.length+' día(s) × '+(plan.comensales||0)+' comensal(es)';
+      planRenderPick(); planRenderAll();
+    } else { $('#pl-workspace').hidden=true; $('#pl-geninfo').textContent=''; }
+    $('#plan-modal').classList.add('open');
+  }
+  function planClose(){ $('#plan-modal').classList.remove('open'); }
+
+  (function wirePlan(){
+    const on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el.addEventListener(ev,fn); };
+    on('btn-plan','click',planOpen);
+    on('pl-generar','click',planRegenerate);
+    on('pl-iva','change',()=>{ plan.iva=$('#pl-iva').checked; planSave(); planRenderGrand(); });
+    on('pl-cliente','input',()=>{ plan.cliente=$('#pl-cliente').value; planSave(); });
+    on('pl-empresa','input',()=>{ plan.empresa=$('#pl-empresa').value; planSave(); });
+    on('pl-notas','input',()=>{ plan.notas=$('#pl-notas').value; planSave(); });
+    on('pl-search','input',planRenderPick);
+    on('pl-copy-com','click',planCopyComToDay);
+    on('pl-copy-day','click',planCopyDayToAll);
+    on('plan-x','click',planClose);
+    on('pl-close','click',planClose);
+    const ov=$('#plan-modal'); if(ov) ov.addEventListener('click',(e)=>{ if(e.target.id==='plan-modal') planClose(); });
+    on('pl-print','click',()=>{
+      if(!planHasData()){ toast('Agrega al menos un platillo'); return; }
+      document.getElementById('print-doc').innerHTML=buildPlanSheet(); window.print();
+    });
+    on('pl-pdf','click',()=>{
+      if(!planHasData()){ toast('Agrega al menos un platillo'); return; }
+      if(typeof html2pdf==='undefined'){ document.getElementById('print-doc').innerHTML=buildPlanSheet(); toast('Elige “Guardar como PDF” en el diálogo'); window.print(); return; }
+      const holder=document.createElement('div');
+      holder.style.cssText='position:absolute; left:0; top:0; width:760px; background:#fff; z-index:-1';
+      holder.innerHTML=buildPlanSheet(); document.body.appendChild(holder);
+      const sheet=holder.querySelector('.sheet'); toast('Generando PDF…');
+      html2pdf().set({ margin:[12,12,14,12], filename:planPdfName(), image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0}, jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}, pagebreak:{mode:['css','legacy']} }).from(sheet).save().then(()=>{ holder.remove(); toast('PDF descargado'); }).catch(()=>{ holder.remove(); toast('No se pudo generar el PDF'); });
+    });
+  })();
 
   /* ═══════════ INIT ═══════════ */
   function initApp(){
