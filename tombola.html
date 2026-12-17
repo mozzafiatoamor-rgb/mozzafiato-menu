@@ -299,6 +299,7 @@
     <button class="adm-tab active" data-pane="premios">🎁 Premios</button>
     <button class="adm-tab" data-pane="ajustes">⚙ Ajustes</button>
     <button class="adm-tab" data-pane="ganadores">🏆 Ganadores</button>
+    <button class="adm-tab" data-pane="canjear">✅ Canjear</button>
   </div>
   <div class="adm-body">
     <!-- PREMIOS -->
@@ -355,6 +356,15 @@
         <button id="win-clear" class="danger">🗑 Limpiar registro</button>
       </div>
       <div id="win-table" style="margin-top:12px"></div>
+    </div>
+
+    <!-- CANJEAR -->
+    <div class="adm-pane" id="pane-canjear">
+      <div class="fld"><label>Código de canje (el que muestra el cliente)</label>
+        <input id="rd-code" type="text" placeholder="MZ8-XXXX" autocomplete="off" style="text-transform:uppercase; font-family:var(--display); font-size:1.5rem; letter-spacing:.14em; text-align:center">
+      </div>
+      <div class="adm-actions"><button id="rd-find" style="background:var(--gold-dark); color:#f3ecd9; border-color:var(--gold-dark)">Buscar código</button></div>
+      <div id="rd-result" style="margin-top:16px"></div>
     </div>
   </div>
 </div>
@@ -591,6 +601,7 @@
     $$('.adm-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
     $$('.adm-pane').forEach(p=>p.classList.remove('on')); $('#pane-'+t.dataset.pane).classList.add('on');
     if(t.dataset.pane==='ganadores') renderWinners();
+    if(t.dataset.pane==='canjear') renderRedeem();
   }));
 
   /* catálogo */
@@ -674,21 +685,41 @@
     $$('#mech-opts label').forEach(l=> l.classList.toggle('sel', l.dataset.v===cfg.mechanic)); }));
 
   /* ganadores */
+  function sameDay(ts,dStr){ const d=new Date(ts); return (d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())===dStr; }
   function renderWinners(){
-    const stat=$('#win-stat'); const counts={};
-    winners.forEach(w=>{ counts[w.prize]=(counts[w.prize]||0)+1; });
-    const today=todayStr(); const todayN=winners.filter(w=> new Date(w.ts).getFullYear()+'-'+(new Date(w.ts).getMonth()+1)+'-'+new Date(w.ts).getDate()===today).length;
-    stat.innerHTML='<div class="ws"><div class="n">'+winners.length+'</div><div class="l">Premios entregados</div></div>'+
+    const stat=$('#win-stat');
+    const today=todayStr(); const todayN=winners.filter(w=> sameDay(w.ts,today)).length;
+    const entregados=winners.filter(w=>w.redeemed).length; const pend=winners.length-entregados;
+    stat.innerHTML='<div class="ws"><div class="n">'+winners.length+'</div><div class="l">Premios ganados</div></div>'+
       '<div class="ws"><div class="n">'+todayN+'</div><div class="l">Hoy</div></div>'+
-      '<div class="ws"><div class="n">'+Object.keys(counts).length+'</div><div class="l">Productos distintos</div></div>';
+      '<div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div>'+
+      '<div class="ws"><div class="n">'+pend+'</div><div class="l">Pendientes</div></div>';
     const tb=$('#win-table');
     if(!winners.length){ tb.innerHTML='<div class="empty">Aún no hay ganadores registrados.</div>'; return; }
-    let rows=winners.slice(0,200).map(w=> '<tr><td class="code">'+esc(w.code)+'</td><td>'+esc(w.emoji||'')+' '+esc(w.prize)+'</td><td>'+esc(fechaHora(w.ts))+'</td></tr>').join('');
-    tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    let rows=winners.slice(0,300).map(w=> '<tr><td class="code">'+esc(w.code)+'</td><td>'+esc(w.emoji||'')+' '+esc(w.prize)+'</td><td>'+esc(fechaHora(w.ts))+'</td><td>'+(w.redeemed?'<span style="color:var(--f5)">✅ Entregado</span>':'<span style="color:var(--text-soft)">⏳ Pendiente</span>')+'</td></tr>').join('');
+    tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table>';
   }
+  /* ───── canjear ───── */
+  function normCode(s){ s=(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{4}$/.test(s)) s='MZ8-'+s; return s; }
+  function renderRedeem(){ $('#rd-code').value=''; $('#rd-result').innerHTML=''; setTimeout(()=>$('#rd-code').focus(),80); }
+  function doFind(){
+    const code=normCode($('#rd-code').value); const box=$('#rd-result');
+    if(!code){ box.innerHTML=''; return; }
+    const w=winners.find(x=> (x.code||'').toUpperCase()===code);
+    if(!w){ box.innerHTML='<div class="odds-box" style="background:rgba(165,72,47,.1); border-color:rgba(165,72,47,.35)"><div class="ob-t" style="color:var(--danger)">❌ Código no encontrado</div><div class="ob-l">Revisa que esté bien escrito. Los códigos son tipo <b>MZ8-ABCD</b>.</div></div>'; return; }
+    let h='<div class="odds-box"><div style="font-size:3rem; text-align:center; line-height:1">'+esc(w.emoji||'🎁')+'</div>';
+    h+='<div style="text-align:center; font-family:var(--display); font-size:1.4rem; color:var(--gold-dark); margin-top:4px">'+esc(w.prize)+'</div>';
+    h+='<div class="ob-l" style="text-align:center; margin-top:4px">Código <b>'+esc(w.code)+'</b> · ganado el '+esc(fechaHora(w.ts))+'</div>';
+    if(w.redeemed){ h+='<div style="text-align:center; margin-top:14px; color:var(--danger); font-family:var(--display); font-size:1.05rem">⚠ Este premio YA fue entregado'+(w.redeemedAt?(' el '+esc(fechaHora(w.redeemedAt))):'')+'</div>'; }
+    else { h+='<div style="text-align:center; margin-top:16px"><button id="rd-mark" class="btn-big" style="background:linear-gradient(135deg,var(--f5),#3b7d48)">✅ Marcar como entregado</button></div>'; }
+    h+='</div>'; box.innerHTML=h;
+    const mk=$('#rd-mark'); if(mk) mk.addEventListener('click', ()=>{ w.redeemed=true; w.redeemedAt=Date.now(); saveWinners(); toast('Premio entregado ✅'); doFind(); });
+  }
+  $('#rd-find').addEventListener('click', doFind);
+  $('#rd-code').addEventListener('keydown', e=>{ if(e.key==='Enter') doFind(); });
   $('#win-export').addEventListener('click', ()=>{
     if(!winners.length){ toast('No hay ganadores'); return; }
-    let csv='Codigo,Premio,Fecha\n'+winners.map(w=>'"'+w.code+'","'+String(w.prize).replace(/"/g,'""')+'","'+fechaHora(w.ts)+'"').join('\n');
+    let csv='Codigo,Premio,Fecha,Estado\n'+winners.map(w=>'"'+w.code+'","'+String(w.prize).replace(/"/g,'""')+'","'+fechaHora(w.ts)+'","'+(w.redeemed?'Entregado':'Pendiente')+'"').join('\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   });
