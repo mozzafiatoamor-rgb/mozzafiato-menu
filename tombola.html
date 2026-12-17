@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mozzafiato · Tómbola 8º Aniversario</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Libre+Baskerville:ital@0;1&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#ede8dc; --bg2:#e5dfd0; --gold:#8b7a52; --gold-dark:#5e4f30; --gold-light:#c4ad82;
-    --text:#3a3020; --text-soft:#6b5d3f; --white:#faf8f3; --line:rgba(139,122,82,.25);
+    --bg:#ede8dc; --bg2:#e5dfd0; --gold:#8b7a52; --gold-dark:#5e4f30;
+    --gold-light:#c4ad82; --text:#3a3020; --text-soft:#6b5d3f; --white:#faf8f3; --line:rgba(139,122,82,.25);
     --danger:#a5482f;
     --f1:#e0533d; --f2:#2a9d8f; --f3:#e9b949; --f4:#8367c7; --f5:#4a9d5b; --f6:#e07a5f; --f7:#3d7ea6; --f8:#d4729a;
     --serif:'Libre Baskerville','Baskerville',Georgia,serif;
@@ -22,19 +23,17 @@
   body{font-family:var(--serif); color:var(--text); background:
       radial-gradient(circle at 20% 15%, rgba(233,185,73,.18), transparent 40%),
       radial-gradient(circle at 85% 80%, rgba(42,157,143,.14), transparent 42%),
-      var(--bg);
-    min-height:100%; overflow-x:hidden}
+      var(--bg); min-height:100%; overflow-x:hidden}
   h1,h2,h3{font-family:var(--display); color:var(--gold-dark)}
   button{font-family:var(--serif); cursor:pointer; border:none}
+  input,select{font-family:var(--serif); color:var(--text)}
 
-  /* Confetti + globos de fondo */
   #confetti{position:fixed; inset:0; z-index:90; pointer-events:none}
   .balloons{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
-  .balloon{position:absolute; bottom:-120px; width:46px; height:58px; border-radius:50% 50% 48% 48%; opacity:.5; animation:floatUp linear infinite}
+  .balloon{position:absolute; bottom:-120px; border-radius:50% 50% 48% 48%; opacity:.5; animation:floatUp linear infinite}
   .balloon::after{content:''; position:absolute; bottom:-8px; left:50%; width:1px; height:34px; background:rgba(94,79,48,.35)}
   @keyframes floatUp{ to{ transform:translateY(-115vh) rotate(8deg); } }
 
-  /* ───── PANTALLA DE JUEGO (kiosko) ───── */
   #play{position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px 16px 36px}
   .brand-top{text-align:center; margin-top:6px}
   .brand-top .logo{max-width:230px; max-height:92px; display:block; margin:0 auto 2px}
@@ -49,88 +48,82 @@
   .play-title{font-size:1.5rem; text-align:center; margin:4px 0 2px}
   .play-sub{text-align:center; color:var(--text-soft); font-size:.95rem; margin-bottom:12px; font-style:italic}
 
-  .chooser{display:flex; gap:18px; flex-wrap:wrap; justify-content:center; margin-top:14px}
-  .choose-card{background:var(--white); border:1px solid var(--line); border-radius:22px; width:230px; padding:26px 20px; text-align:center;
-    box-shadow:0 14px 40px rgba(58,48,32,.14); transition:transform .15s, box-shadow .15s}
-  .choose-card:hover{transform:translateY(-4px); box-shadow:0 20px 50px rgba(58,48,32,.2)}
-  .choose-card .ico{font-size:3.4rem; line-height:1}
-  .choose-card .cn{font-family:var(--display); font-size:1.3rem; color:var(--gold-dark); margin:10px 0 4px}
-  .choose-card .cd{font-size:.84rem; color:var(--text-soft); line-height:1.4}
-
   .btn-big{background:linear-gradient(135deg,var(--f3),var(--gold)); color:#fff; font-family:var(--display); font-weight:700;
     font-size:1.25rem; padding:16px 40px; border-radius:40px; box-shadow:0 10px 26px rgba(139,122,82,.4); letter-spacing:.02em}
   .btn-big:active{transform:scale(.97)}
+  .btn-big:disabled{opacity:.5}
   .btn-ghost{background:transparent; color:var(--gold-dark); border:1px solid var(--line); border-radius:30px; padding:11px 22px; font-size:.95rem}
+
+  .ticket-box{background:var(--white); border:1px solid var(--line); border-radius:20px; max-width:400px; width:100%; padding:24px 22px; text-align:center; box-shadow:0 14px 40px rgba(58,48,32,.14); margin-top:14px}
+  .ticket-box h3{font-size:1.2rem; margin-bottom:4px}
+  .ticket-box p{font-size:.88rem; color:var(--text-soft); margin-bottom:14px; line-height:1.4}
+  .ticket-box input{width:100%; padding:13px; font-size:1.3rem; text-align:center; letter-spacing:.14em; text-transform:uppercase;
+    border:1px solid var(--line); border-radius:12px; background:var(--bg); outline:none; font-family:var(--display); margin-bottom:12px}
+  .ticket-box input:focus{border-color:var(--gold)}
+  .jugadas-tag{display:inline-block; background:var(--bg2); border:1px solid var(--line); border-radius:30px; padding:8px 18px; font-family:var(--display); color:var(--gold-dark); font-size:1rem; margin:6px 0 14px}
+  .jugadas-tag b{font-size:1.25rem}
+
+  .chooser{display:flex; gap:18px; flex-wrap:wrap; justify-content:center; margin-top:10px}
+  .choose-card{background:var(--white); border:1px solid var(--line); border-radius:22px; width:220px; padding:24px 18px; text-align:center; box-shadow:0 14px 40px rgba(58,48,32,.14); transition:transform .15s}
+  .choose-card:hover{transform:translateY(-4px)}
+  .choose-card .ico{font-size:3.2rem}
+  .choose-card .cn{font-family:var(--display); font-size:1.25rem; color:var(--gold-dark); margin:8px 0 3px}
+  .choose-card .cd{font-size:.82rem; color:var(--text-soft); line-height:1.4}
 
   .stage{display:none; flex-direction:column; align-items:center; width:100%; max-width:560px; margin-top:8px}
   .stage.on{display:flex}
   .back-row{align-self:flex-start; margin:2px 0 6px}
-
-  /* Ruleta */
-  .wheel-wrap{position:relative; width:min(86vw,440px); height:min(86vw,440px); margin:6px auto 0}
-  .wheel-wrap canvas{width:100%; height:100%; border-radius:50%; box-shadow:0 10px 36px rgba(58,48,32,.3), inset 0 0 0 10px #fff, inset 0 0 0 13px var(--gold-dark);
-    transition:transform 5s cubic-bezier(.17,.67,.21,1)}
-  .wheel-hub{position:absolute; top:50%; left:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff, var(--gold-light)); border:4px solid var(--gold-dark); z-index:4;
-    display:flex; align-items:center; justify-content:center; font-size:1.5rem}
-  .wheel-ptr{position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:5;
-    width:0; height:0; border-left:19px solid transparent; border-right:19px solid transparent; border-top:30px solid var(--f1);
-    filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+  .wheel-wrap{position:relative; width:min(84vw,420px); height:min(84vw,420px); margin:6px auto 0}
+  .wheel-wrap canvas{width:100%; height:100%; border-radius:50%; box-shadow:0 10px 36px rgba(58,48,32,.3), inset 0 0 0 10px #fff, inset 0 0 0 13px var(--gold-dark); transition:transform 5s cubic-bezier(.17,.67,.21,1)}
+  .wheel-hub{position:absolute; top:50%; left:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, var(--gold-light)); border:4px solid var(--gold-dark); z-index:4; display:flex; align-items:center; justify-content:center; font-size:1.5rem}
+  .wheel-ptr{position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:5; width:0; height:0; border-left:19px solid transparent; border-right:19px solid transparent; border-top:30px solid var(--f1); filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
   .spin-row{margin-top:20px; display:flex; gap:12px; align-items:center}
-
-  /* Raspadito */
-  .scratch-wrap{position:relative; width:min(90vw,420px); height:260px; margin:10px auto 0; border-radius:20px; overflow:hidden;
-    box-shadow:0 12px 34px rgba(58,48,32,.26); border:3px solid var(--gold-dark)}
-  .scratch-prize{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-    background:radial-gradient(circle at 50% 40%, #fff, #f6eedd); padding:16px}
-  .scratch-prize .sp-emoji{font-size:4rem; line-height:1}
+  .scratch-wrap{position:relative; width:min(90vw,420px); height:260px; margin:10px auto 0; border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(58,48,32,.26); border:3px solid var(--gold-dark)}
+  .scratch-prize{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #fff, #f6eedd); padding:16px}
+  .scratch-prize .sp-emoji{font-size:4rem}
   .scratch-prize .sp-name{font-family:var(--display); font-size:1.5rem; color:var(--gold-dark); margin-top:6px}
   .scratch-prize .sp-sub{font-size:.85rem; color:var(--text-soft); margin-top:3px}
-  #scratch-canvas{position:absolute; inset:0; touch-action:none; cursor:grab}
+  #scratch-canvas{position:absolute; inset:0; touch-action:none}
   .scratch-hint{text-align:center; color:var(--text-soft); font-size:.9rem; margin-top:12px; font-style:italic}
 
-  /* Overlay resultado */
-  .ov{position:fixed; inset:0; z-index:100; background:rgba(58,48,32,.62); display:none; align-items:center; justify-content:center; padding:20px}
+  .ov{position:fixed; inset:0; z-index:100; background:rgba(58,48,32,.62); display:none; align-items:center; justify-content:center; padding:18px}
   .ov.on{display:flex}
-  .ov-card{background:var(--white); border-radius:26px; width:100%; max-width:400px; padding:30px 26px; text-align:center;
-    box-shadow:0 26px 70px rgba(0,0,0,.4); animation:pop .35s cubic-bezier(.2,1.3,.5,1)}
+  .ov-card{background:var(--white); border-radius:26px; width:100%; max-width:410px; padding:26px 24px; text-align:center; box-shadow:0 26px 70px rgba(0,0,0,.4); animation:pop .35s cubic-bezier(.2,1.3,.5,1); max-height:94vh; overflow:auto}
   @keyframes pop{ from{ transform:scale(.7); opacity:0 } to{ transform:scale(1); opacity:1 } }
-  .ov-emoji{font-size:5rem; line-height:1}
-  .ov-ttl{font-family:var(--display); font-size:1.8rem; color:var(--gold-dark); margin:6px 0 2px}
-  .ov-prize{font-family:var(--display); font-size:1.35rem; color:var(--f1); margin:4px 0}
-  .ov-msg{color:var(--text-soft); font-size:.95rem; line-height:1.45; margin:8px 0 4px}
-  .ov-code{margin:16px auto 6px; background:var(--bg); border:2px dashed var(--gold); border-radius:14px; padding:12px 10px; max-width:280px}
-  .ov-code .cl{font-size:.7rem; text-transform:uppercase; letter-spacing:.12em; color:var(--gold-dark); font-family:var(--display)}
-  .ov-code .cv{font-family:var(--display); font-weight:800; font-size:1.9rem; color:var(--gold-dark); letter-spacing:.08em}
-  .ov-code .cn{font-size:.75rem; color:var(--text-soft); margin-top:4px}
-  .ov-actions{display:flex; gap:10px; margin-top:18px}
-  .ov-actions button{flex:1; padding:13px; border-radius:14px; font-size:.98rem}
+  .ov-emoji{font-size:4.6rem; line-height:1}
+  .ov-ttl{font-family:var(--display); font-size:1.7rem; color:var(--gold-dark); margin:4px 0 2px}
+  .ov-prize{font-family:var(--display); font-size:1.3rem; color:var(--f1); margin:4px 0}
+  .ov-msg{color:var(--text-soft); font-size:.92rem; line-height:1.45; margin:8px 0 4px}
+  .fel-logo{max-width:180px; max-height:66px; margin:0 auto 4px; display:block}
+  .fel-qr{width:150px; height:150px; margin:12px auto 4px; background:#fff; padding:8px; border:1px solid var(--line); border-radius:10px}
+  .fel-qr svg{width:100%; height:100%; display:block}
+  .fel-code{font-family:var(--display); font-weight:800; font-size:1.5rem; color:var(--gold-dark); letter-spacing:.08em}
+  .fel-cta{font-size:.86rem; color:var(--text); background:var(--bg); border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin:12px 0 4px; line-height:1.4}
+  .ov-actions{display:flex; gap:9px; margin-top:16px; flex-wrap:wrap}
+  .ov-actions button{flex:1; min-width:120px; padding:12px; border-radius:13px; font-size:.95rem}
+  .btn-fb{background:#1877f2; color:#fff; font-family:var(--display); font-weight:700}
+  .btn-share{background:var(--f5); color:#fff; font-family:var(--display); font-weight:700}
 
-  /* Engranaje admin */
-  .gear{position:fixed; bottom:14px; right:14px; z-index:50; width:44px; height:44px; border-radius:50%; background:rgba(94,79,48,.14);
-    color:var(--gold-dark); font-size:1.3rem; display:flex; align-items:center; justify-content:center; border:1px solid var(--line)}
-  .gear:hover{background:rgba(94,79,48,.26)}
+  .gear{position:fixed; bottom:14px; right:14px; z-index:50; width:44px; height:44px; border-radius:50%; background:rgba(94,79,48,.14); color:var(--gold-dark); font-size:1.3rem; display:flex; align-items:center; justify-content:center; border:1px solid var(--line)}
+  .modo-tag{position:fixed; bottom:16px; left:14px; z-index:50; font-size:.68rem; color:var(--text-soft); background:rgba(255,255,255,.6); border:1px solid var(--line); border-radius:20px; padding:3px 10px}
 
-  /* ───── GATE PIN ───── */
-  #gate{position:fixed; inset:0; z-index:120; background:var(--bg); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center}
-  #gate.on{display:flex}
-  #gate .box{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:26px 28px; max-width:340px; width:100%; box-shadow:0 14px 40px rgba(58,48,32,.14)}
-  #gate label{display:block; font-size:.9rem; color:var(--text-soft); margin-bottom:10px}
-  #gate input{width:100%; padding:12px; font-size:1.3rem; text-align:center; letter-spacing:.3em; border:1px solid var(--line); border-radius:10px; background:var(--bg); outline:none; margin-bottom:12px}
-  #gate input:focus{border-color:var(--gold)}
-  #gate .err{color:var(--danger); font-size:.85rem; min-height:18px}
-  #gate .g-title{font-family:var(--script); font-size:2rem; color:var(--gold-dark); margin-bottom:2px}
-  #gate .g-sub{color:var(--gold); letter-spacing:.2em; text-transform:uppercase; font-size:.68rem; margin-bottom:20px}
+  .screen{position:fixed; inset:0; z-index:120; background:var(--bg); display:none; flex-direction:column; overflow:auto}
+  .screen.on{display:flex}
+  .scr-center{margin:auto; width:100%; max-width:380px; padding:24px; text-align:center}
+  .scr-center .g-title{font-family:var(--script); font-size:2rem; color:var(--gold-dark)}
+  .scr-center .g-sub{color:var(--gold); letter-spacing:.2em; text-transform:uppercase; font-size:.68rem; margin-bottom:18px}
+  .box{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 14px 40px rgba(58,48,32,.14)}
+  .box label{display:block; font-size:.82rem; color:var(--text-soft); margin:8px 0 5px; text-align:left}
+  .box input{width:100%; padding:11px; font-size:1.05rem; border:1px solid var(--line); border-radius:10px; background:var(--bg); outline:none; margin-bottom:6px}
+  .box input:focus{border-color:var(--gold)}
+  .err{color:var(--danger); font-size:.85rem; min-height:18px; margin-top:6px}
 
-  /* ───── ADMIN ───── */
-  #admin{position:fixed; inset:0; z-index:110; background:var(--bg); display:none; flex-direction:column; overflow:hidden}
-  #admin.on{display:flex}
   .adm-head{display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--gold-dark); color:#f3ecd9}
-  .adm-head .ah-t{font-family:var(--display); font-size:1.15rem; flex:1}
-  .adm-head button{background:rgba(255,255,255,.14); color:#f3ecd9; border-radius:9px; padding:8px 13px; font-size:.86rem}
+  .adm-head .ah-t{font-family:var(--display); font-size:1.1rem; flex:1}
+  .adm-head button{background:rgba(255,255,255,.14); color:#f3ecd9; border-radius:9px; padding:8px 12px; font-size:.84rem}
   .adm-tabs{display:flex; gap:4px; padding:8px 12px 0; background:var(--bg2); flex-wrap:wrap}
-  .adm-tab{padding:9px 16px; border-radius:11px 11px 0 0; background:transparent; color:var(--gold-dark); font-size:.92rem; font-family:var(--display)}
-  .adm-tab.active{background:var(--white); box-shadow:0 -2px 8px rgba(0,0,0,.05)}
+  .adm-tab{padding:9px 15px; border-radius:11px 11px 0 0; background:transparent; color:var(--gold-dark); font-size:.9rem; font-family:var(--display)}
+  .adm-tab.active{background:var(--white)}
   .adm-body{flex:1; overflow:auto; padding:16px; background:var(--white)}
   .adm-pane{display:none; max-width:760px; margin:0 auto}
   .adm-pane.on{display:block}
@@ -138,62 +131,71 @@
   .adm-search{display:flex; gap:8px; margin-bottom:10px}
   .adm-search input, .adm-search select{padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:.9rem; outline:none}
   .adm-search input{flex:1}
-  .adm-search input:focus{border-color:var(--gold)}
-  .cat-list{max-height:220px; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:4px 6px; margin-bottom:16px; background:var(--bg)}
+  .cat-list{max-height:200px; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:4px 6px; margin-bottom:16px; background:var(--bg)}
   .cat-g{font-family:var(--display); color:var(--gold); font-size:.68rem; text-transform:uppercase; letter-spacing:.09em; padding:8px 6px 3px}
   .cit{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px; border-radius:8px}
   .cit:hover{background:var(--bg2)}
-  .cit .cn{font-size:.86rem}
   .cit .add{background:var(--gold-dark); color:#f3ecd9; border-radius:7px; width:30px; height:30px; font-size:1.1rem}
-
   .pz-head{font-family:var(--display); color:var(--gold-dark); font-size:1rem; margin:4px 0 8px; display:flex; justify-content:space-between; align-items:baseline}
-  .pz{display:grid; grid-template-columns:52px 1fr 70px 70px 64px 36px; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
-  .pz input{padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:.86rem; text-align:center; width:100%}
-  .pz .pz-name{text-align:left; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pz{display:grid; grid-template-columns:48px 1fr 66px 66px 60px 34px; gap:7px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
+  .pz input{padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:.85rem; text-align:center; width:100%}
+  .pz .pz-name{text-align:left; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pz .pz-emoji{font-size:1.3rem; text-align:center}
-  .pz .pz-odds{font-size:.76rem; color:var(--gold-dark); text-align:center; font-variant-numeric:tabular-nums}
+  .pz .pz-odds{font-size:.74rem; color:var(--gold-dark); text-align:center}
   .pz .pz-del{background:transparent; color:var(--danger); font-size:1rem}
-  .pz-col-h{display:grid; grid-template-columns:52px 1fr 70px 70px 64px 36px; gap:8px; font-size:.64rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft); padding-bottom:4px}
+  .pz-col-h{display:grid; grid-template-columns:48px 1fr 66px 66px 60px 34px; gap:7px; font-size:.62rem; text-transform:uppercase; color:var(--text-soft); padding-bottom:4px}
   .pz-col-h span{text-align:center}
   .pz-col-h span:nth-child(2){text-align:left}
   .noprize{margin-top:14px; padding:12px; background:var(--bg); border-radius:12px; border:1px solid var(--line)}
   .noprize .np-row{display:grid; grid-template-columns:1fr 70px; gap:8px; align-items:center; margin-top:6px}
-  .noprize input{padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--white); font-size:.86rem}
+  .noprize input{padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--white); font-size:.85rem}
   .odds-box{margin-top:16px; padding:14px; border-radius:14px; background:linear-gradient(135deg, rgba(233,185,73,.18), rgba(42,157,143,.1)); border:1px solid var(--line)}
   .odds-box .ob-t{font-family:var(--display); color:var(--gold-dark); font-size:.9rem; margin-bottom:6px}
   .odds-box .ob-big{font-family:var(--display); font-size:2rem; color:var(--gold-dark); font-weight:800}
   .odds-box .ob-l{font-size:.78rem; color:var(--text-soft)}
-
-  .fld{margin-bottom:16px}
-  .fld label{display:block; font-family:var(--display); color:var(--gold-dark); font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px}
-  .fld input[type=text], .fld select{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:.92rem; outline:none}
+  .fld{margin-bottom:14px}
+  .fld label{display:block; font-family:var(--display); color:var(--gold-dark); font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px}
+  .fld input[type=text], .fld input[type=number], .fld select{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:.92rem; outline:none}
   .fld .toggle{display:flex; align-items:center; gap:9px; font-size:.92rem; color:var(--text); text-transform:none; letter-spacing:0; font-family:var(--serif)}
   .fld .toggle input{width:auto}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
   .mech-opts{display:flex; gap:8px; flex-wrap:wrap}
-  .mech-opts label{flex:1; min-width:120px; border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; background:var(--bg); cursor:pointer; font-size:.9rem}
+  .mech-opts label{flex:1; min-width:110px; border:1px solid var(--line); border-radius:12px; padding:11px; text-align:center; background:var(--bg); cursor:pointer; font-size:.88rem}
   .mech-opts input{display:none}
   .mech-opts label.sel{background:var(--gold-dark); color:#f3ecd9; border-color:var(--gold-dark)}
-
   .win-stat{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px}
-  .win-stat .ws{flex:1; min-width:110px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center}
-  .win-stat .ws .n{font-family:var(--display); font-size:1.5rem; color:var(--gold-dark); font-weight:800}
-  .win-stat .ws .l{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-soft)}
-  table.wins{width:100%; border-collapse:collapse; font-size:.84rem}
-  table.wins th{background:var(--bg2); color:var(--gold-dark); text-align:left; padding:8px; font-family:var(--display); font-size:.74rem; text-transform:uppercase; letter-spacing:.04em}
-  table.wins td{padding:8px; border-bottom:1px solid var(--line)}
+  .win-stat .ws{flex:1; min-width:90px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center}
+  .win-stat .ws .n{font-family:var(--display); font-size:1.4rem; color:var(--gold-dark); font-weight:800}
+  .win-stat .ws .l{font-size:.68rem; text-transform:uppercase; color:var(--text-soft)}
+  table.wins{width:100%; border-collapse:collapse; font-size:.82rem}
+  table.wins th{background:var(--bg2); color:var(--gold-dark); text-align:left; padding:8px; font-family:var(--display); font-size:.72rem; text-transform:uppercase}
+  table.wins td{padding:7px 8px; border-bottom:1px solid var(--line)}
   table.wins td.code{font-family:var(--display); font-weight:700; color:var(--gold-dark)}
   .adm-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
   .adm-actions button{padding:10px 16px; border-radius:11px; font-size:.88rem; border:1px solid var(--line); background:var(--bg); color:var(--gold-dark)}
   .adm-actions .danger{color:var(--danger); border-color:rgba(165,72,47,.4)}
-  .empty{color:var(--text-soft); font-style:italic; text-align:center; padding:22px; font-size:.9rem}
+  .adm-actions .primary{background:var(--gold-dark); color:#f3ecd9; border-color:var(--gold-dark)}
+  .empty{color:var(--text-soft); font-style:italic; text-align:center; padding:20px; font-size:.9rem}
 
-  .toast{position:fixed; bottom:70px; left:50%; transform:translateX(-50%); background:var(--gold-dark); color:#f3ecd9; padding:11px 20px; border-radius:30px; font-size:.9rem; z-index:130; opacity:0; transition:opacity .2s; pointer-events:none}
+  .caja-sec{max-width:460px; margin:0 auto 20px; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:18px}
+  .caja-sec h3{font-size:1.05rem; margin-bottom:10px}
+  .caja-sec .row{display:flex; gap:10px; flex-wrap:wrap}
+  .caja-sec input{flex:1; min-width:120px; padding:11px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font-size:1rem; outline:none}
+  .emit-out{margin-top:14px; text-align:center; display:none}
+  .emit-out.on{display:block}
+  .emit-out .big-code{font-family:var(--display); font-weight:800; font-size:2rem; color:var(--gold-dark); letter-spacing:.1em}
+  .emit-out .qr{width:160px; height:160px; margin:10px auto; background:#fff; padding:8px; border:1px solid var(--line); border-radius:10px}
+  .emit-out .qr svg{width:100%; height:100%}
+  .menu-pop{position:fixed; inset:0; z-index:115; background:rgba(58,48,32,.5); display:none; align-items:center; justify-content:center; padding:20px}
+  .menu-pop.on{display:flex}
+  .menu-pop .mp{background:var(--white); border-radius:18px; padding:14px; width:100%; max-width:280px}
+  .menu-pop .mp button{display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:12px; background:var(--bg); margin-bottom:10px; font-size:1rem; color:var(--text); text-align:left}
+  .menu-pop .mp button .mi{font-size:1.4rem}
+
+  .toast{position:fixed; bottom:70px; left:50%; transform:translateX(-50%); background:var(--gold-dark); color:#f3ecd9; padding:11px 20px; border-radius:30px; font-size:.9rem; z-index:130; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center}
   .toast.show{opacity:1}
-
-  @media(max-width:520px){
-    .pz, .pz-col-h{grid-template-columns:40px 1fr 56px 56px 50px 30px; gap:5px}
-    .aniv .num8{font-size:3.4rem}
-  }
+  .toast.err{background:var(--danger)}
+  @media(max-width:520px){ .pz,.pz-col-h{grid-template-columns:40px 1fr 54px 54px 48px 28px; gap:5px} .aniv .num8{font-size:3.4rem} .grid2{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -201,532 +203,418 @@
 <canvas id="confetti"></canvas>
 <div class="balloons" id="balloons"></div>
 
-<!-- ═══════════ PANTALLA DE JUEGO ═══════════ -->
 <div id="play">
   <div class="brand-top">
     <img class="logo" id="brand-logo" alt="Mozzafiato" style="display:none">
     <div class="brand-name" id="brand-name">Mozzafiato</div>
   </div>
-  <div class="aniv">
-    <div class="num8">8</div>
-    <div class="aniv-txt">
-      <div class="l1">¡Años!</div>
-      <div class="l2">Aniversario</div>
-    </div>
-  </div>
+  <div class="aniv"><div class="num8">8</div><div class="aniv-txt"><div class="l1">¡Años!</div><div class="l2">Aniversario</div></div></div>
   <div class="play-title" id="play-title">¡Mozzafiato cumple 8 años!</div>
-  <div class="play-sub" id="play-sub">Gira, gana y celebra con nosotros · ¡Gracias por tu preferencia!</div>
+  <div class="play-sub" id="play-sub">Gira, gana y celebra con nosotros</div>
 
-  <!-- selector de mecánica -->
-  <div class="chooser" id="chooser">
-    <div class="choose-card" id="pick-ruleta">
-      <div class="ico">🎡</div>
-      <div class="cn">Ruleta de la fortuna</div>
-      <div class="cd">Gira la rueda y descubre tu premio</div>
-    </div>
-    <div class="choose-card" id="pick-rasp">
-      <div class="ico">🎫</div>
-      <div class="cn">Raspadito de la suerte</div>
-      <div class="cd">Rasca la tarjeta y revela tu sorpresa</div>
-    </div>
+  <div class="ticket-box" id="ticket-box">
+    <h3>🎟️ Tu código de jugadas</h3>
+    <p>Pídelo en caja con tu consumo. Escríbelo aquí para jugar.</p>
+    <input id="ticket-input" placeholder="JUG-XXXX" autocomplete="off">
+    <button class="btn-big" id="ticket-go" style="width:100%">Empezar a jugar</button>
+    <div class="err" id="ticket-err"></div>
   </div>
 
-  <!-- RULETA -->
-  <div class="stage" id="stage-ruleta">
-    <div class="back-row"><button class="btn-ghost back-btn">‹ Volver</button></div>
-    <div class="wheel-wrap">
-      <div class="wheel-ptr"></div>
-      <canvas id="wheel" width="880" height="880"></canvas>
-      <div class="wheel-hub">🎉</div>
+  <div id="game-zone" style="width:100%; display:none; flex-direction:column; align-items:center">
+    <div class="jugadas-tag">Jugadas restantes: <b id="jug-rest">0</b></div>
+    <div class="chooser" id="chooser">
+      <div class="choose-card" id="pick-ruleta"><div class="ico">🎡</div><div class="cn">Ruleta</div><div class="cd">Gira y descubre tu premio</div></div>
+      <div class="choose-card" id="pick-rasp"><div class="ico">🎫</div><div class="cn">Raspadito</div><div class="cd">Rasca y revela tu sorpresa</div></div>
     </div>
-    <div class="spin-row">
-      <button class="btn-big" id="spin-btn">¡GIRAR! 🎡</button>
+    <div class="stage" id="stage-ruleta">
+      <div class="back-row"><button class="btn-ghost back-btn">‹ Volver</button></div>
+      <div class="wheel-wrap"><div class="wheel-ptr"></div><canvas id="wheel" width="880" height="880"></canvas><div class="wheel-hub">🎉</div></div>
+      <div class="spin-row"><button class="btn-big" id="spin-btn">¡GIRAR! 🎡</button></div>
     </div>
-  </div>
-
-  <!-- RASPADITO -->
-  <div class="stage" id="stage-rasp">
-    <div class="back-row"><button class="btn-ghost back-btn">‹ Volver</button></div>
-    <div class="scratch-wrap">
-      <div class="scratch-prize" id="scratch-prize"></div>
-      <canvas id="scratch-canvas"></canvas>
+    <div class="stage" id="stage-rasp">
+      <div class="back-row"><button class="btn-ghost back-btn">‹ Volver</button></div>
+      <div class="scratch-wrap"><div class="scratch-prize" id="scratch-prize"></div><canvas id="scratch-canvas"></canvas></div>
+      <div class="scratch-hint">👆 Rasca con el dedo para revelar</div>
+      <div class="spin-row"><button class="btn-ghost" id="rasp-new" style="display:none">Otra tarjeta</button></div>
     </div>
-    <div class="scratch-hint">👆 Rasca con el dedo para revelar tu premio</div>
-    <div class="spin-row"><button class="btn-ghost" id="rasp-new" style="display:none">Otra tarjeta</button></div>
+    <button class="btn-ghost" id="salir-ticket" style="margin-top:20px">Terminar</button>
   </div>
 </div>
 
-<button class="gear" id="gear" title="Administrar">⚙</button>
+<button class="gear" id="gear" title="Caja / Admin">⚙</button>
+<div class="modo-tag" id="modo-tag"></div>
 
-<!-- ═══════════ OVERLAY RESULTADO ═══════════ -->
-<div class="ov" id="ov">
-  <div class="ov-card">
-    <div class="ov-emoji" id="ov-emoji">🎉</div>
-    <div class="ov-ttl" id="ov-ttl">¡Felicidades!</div>
-    <div class="ov-prize" id="ov-prize"></div>
-    <div class="ov-msg" id="ov-msg"></div>
-    <div class="ov-code" id="ov-code" style="display:none">
-      <div class="cl">Código de canje</div>
-      <div class="cv" id="ov-code-v">—</div>
-      <div class="cn">Muéstralo en caja para recibir tu premio</div>
-    </div>
-    <div class="ov-actions">
-      <button class="btn-big" id="ov-again" style="flex:1">¡Jugar otra!</button>
-    </div>
-  </div>
-</div>
+<div class="menu-pop" id="menu-pop"><div class="mp">
+  <button id="go-caja"><span class="mi">🧾</span> <span><b>Caja</b><br><small style="color:var(--text-soft)">Emitir jugadas y canjear (PIN)</small></span></button>
+  <button id="go-admin"><span class="mi">⚙</span> <span><b>Administrador</b><br><small style="color:var(--text-soft)">Premios y ajustes (tu cuenta)</small></span></button>
+  <button id="menu-cancel" style="justify-content:center; background:transparent"><span>Cancelar</span></button>
+</div></div>
 
-<!-- ═══════════ GATE PIN ═══════════ -->
-<div id="gate">
-  <div class="g-title">Mozzafiato</div>
-  <div class="g-sub">Tómbola · Administrador</div>
+<div class="ov" id="ov"><div class="ov-card" id="ov-card"></div></div>
+
+<div class="screen" id="caja-gate"><div class="scr-center">
+  <div class="g-title">Mozzafiato</div><div class="g-sub">Caja · Tómbola</div>
   <div class="box">
-    <label for="pin">Ingresa tu PIN</label>
-    <input id="pin" type="password" inputmode="numeric" maxlength="20" placeholder="••••">
-    <button class="btn-big" id="pin-btn" style="width:100%">Entrar</button>
-    <div class="err" id="pin-err"></div>
-    <button class="btn-ghost" id="pin-cancel" style="width:100%; margin-top:10px">Cancelar</button>
+    <label>PIN de caja</label>
+    <input id="caja-pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••">
+    <button class="btn-big" id="caja-pin-btn" style="width:100%">Entrar</button>
+    <div class="err" id="caja-pin-err"></div>
+    <button class="btn-ghost" id="caja-cancel" style="width:100%; margin-top:10px">Cancelar</button>
+  </div>
+</div></div>
+
+<div class="screen" id="caja">
+  <div class="adm-head"><span class="ah-t">🧾 Caja · Tómbola</span><button id="caja-salir">Salir</button></div>
+  <div class="adm-body">
+    <div class="caja-sec">
+      <h3>🎟️ Emitir jugadas</h3>
+      <p style="font-size:.84rem; color:var(--text-soft); margin-bottom:10px">Captura el consumo (usa la regla por monto) o escribe las jugadas directo.</p>
+      <div class="row">
+        <input id="emit-monto" type="number" min="0" placeholder="Monto consumido $">
+        <input id="emit-jug" type="number" min="1" placeholder="o # jugadas">
+      </div>
+      <div class="adm-actions"><button class="primary" id="emit-btn">Emitir código</button></div>
+      <div class="emit-out" id="emit-out">
+        <div style="font-size:.8rem; color:var(--text-soft)">Código de jugadas</div>
+        <div class="big-code" id="emit-code">—</div>
+        <div id="emit-jugtxt" style="font-family:var(--display); color:var(--gold-dark)"></div>
+        <div class="qr" id="emit-qr"></div>
+        <div style="font-size:.78rem; color:var(--text-soft)">El cliente lo escribe (o escanea) en la pantalla de juego.</div>
+      </div>
+    </div>
+    <div class="caja-sec">
+      <h3>✅ Canjear premio</h3>
+      <div class="row"><input id="rd-code" placeholder="MZ8-XXXX" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="adm-actions"><button class="primary" id="rd-find">Buscar código</button></div>
+      <div id="rd-result" style="margin-top:12px"></div>
+    </div>
   </div>
 </div>
 
-<!-- ═══════════ ADMIN ═══════════ -->
-<div id="admin">
-  <div class="adm-head">
-    <span class="ah-t">🎉 Tómbola · Panel</span>
-    <button id="adm-play">▶ Modo juego</button>
+<div class="screen" id="admin-gate"><div class="scr-center">
+  <div class="g-title">Mozzafiato</div><div class="g-sub">Administrador · Tómbola</div>
+  <div class="box">
+    <div id="login-cloud">
+      <label>Correo</label><input id="adm-email" type="email" autocomplete="username" placeholder="tu@correo.com">
+      <label>Contraseña</label><input id="adm-pass" type="password" autocomplete="current-password" placeholder="••••••">
+      <button class="btn-big" id="adm-login-btn" style="width:100%; margin-top:8px">Entrar</button>
+    </div>
+    <div id="login-demo" style="display:none">
+      <label>PIN</label><input id="adm-pin" type="password" inputmode="numeric" placeholder="••••">
+      <button class="btn-big" id="adm-pin-btn" style="width:100%; margin-top:8px">Entrar</button>
+    </div>
+    <div class="err" id="adm-err"></div>
+    <button class="btn-ghost" id="adm-cancel" style="width:100%; margin-top:10px">Cancelar</button>
   </div>
+</div></div>
+
+<div class="screen" id="admin">
+  <div class="adm-head"><span class="ah-t">🎉 Tómbola · Panel</span><button id="adm-play">▶ Modo juego</button></div>
   <div class="adm-tabs">
     <button class="adm-tab active" data-pane="premios">🎁 Premios</button>
     <button class="adm-tab" data-pane="ajustes">⚙ Ajustes</button>
     <button class="adm-tab" data-pane="ganadores">🏆 Ganadores</button>
-    <button class="adm-tab" data-pane="canjear">✅ Canjear</button>
   </div>
   <div class="adm-body">
-    <!-- PREMIOS -->
     <div class="adm-pane on" id="pane-premios">
       <div class="pz-head"><span>Agregar premio del menú</span></div>
-      <div class="adm-search">
-        <input id="pz-search" type="search" placeholder="Buscar producto del menú…">
-        <select id="pz-cat"><option value="">Todas</option></select>
-      </div>
+      <div class="adm-search"><input id="pz-search" type="search" placeholder="Buscar producto…"><select id="pz-cat"><option value="">Todas</option></select></div>
       <div class="cat-list" id="pz-catlist"></div>
-
-      <div class="pz-head"><span>Premios de la tómbola</span><span id="pz-count" style="font-size:.8rem; color:var(--text-soft)"></span></div>
+      <div class="pz-head"><span>Premios</span><span id="pz-count" style="font-size:.8rem; color:var(--text-soft)"></span></div>
       <div class="pz-col-h"><span>Emoji</span><span>Premio</span><span>Peso</span><span>Stock</span><span>Prob.</span><span></span></div>
       <div id="pz-list"></div>
-
       <div class="noprize">
-        <div style="font-family:var(--display); color:var(--gold-dark); font-size:.86rem">🍀 Casilla de "sin premio" (sigue participando)</div>
-        <div class="np-row">
-          <input id="np-label" type="text" placeholder="Texto, ej. ¡Sigue participando!">
-          <input id="np-weight" type="number" min="0" placeholder="Peso">
-        </div>
-        <div style="font-size:.76rem; color:var(--text-soft); margin-top:6px">Sube el peso para que sea más difícil ganar; bájalo (o 0) para que casi siempre toque premio.</div>
+        <div style="font-family:var(--display); color:var(--gold-dark); font-size:.86rem">🍀 Sin premio (sigue participando)</div>
+        <div class="np-row"><input id="np-label" type="text" placeholder="Texto"><input id="np-weight" type="number" min="0" placeholder="Peso"></div>
       </div>
-
-      <div class="odds-box">
-        <div class="ob-t">Probabilidad de ganar ALGÚN premio</div>
-        <div class="ob-big" id="odds-win">—</div>
-        <div class="ob-l" id="odds-detail"></div>
-      </div>
+      <div class="odds-box"><div class="ob-t">Probabilidad de ganar ALGÚN premio</div><div class="ob-big" id="odds-win">—</div><div class="ob-l" id="odds-detail"></div></div>
     </div>
-
-    <!-- AJUSTES -->
     <div class="adm-pane" id="pane-ajustes">
-      <div class="fld"><label>Título del evento</label><input id="set-title" type="text"></div>
+      <div class="fld"><label>Título</label><input id="set-title" type="text"></div>
       <div class="fld"><label>Subtítulo</label><input id="set-sub" type="text"></div>
-      <div class="fld">
-        <label>Mecánica activa</label>
-        <div class="mech-opts" id="mech-opts">
-          <label data-v="ambas"><input type="radio" name="mech" value="ambas">🎡🎫 El cliente elige</label>
-          <label data-v="ruleta"><input type="radio" name="mech" value="ruleta">🎡 Solo ruleta</label>
-          <label data-v="rasp"><input type="radio" name="mech" value="rasp">🎫 Solo raspadito</label>
-        </div>
+      <div class="fld"><label>Mecánica</label><div class="mech-opts" id="mech-opts">
+        <label data-v="ambas"><input type="radio" name="mech" value="ambas">🎡🎫 El cliente elige</label>
+        <label data-v="ruleta"><input type="radio" name="mech" value="ruleta">🎡 Solo ruleta</label>
+        <label data-v="rasp"><input type="radio" name="mech" value="rasp">🎫 Solo raspadito</label>
+      </div></div>
+      <div class="grid2">
+        <div class="fld"><label>Regla: $ por jugada</label><input id="set-monto" type="number" min="0" placeholder="100"></div>
+        <div class="fld"><label>Tope de jugadas / ticket</label><input id="set-tope" type="number" min="0" placeholder="0 = sin tope"></div>
       </div>
-      <div class="fld"><label class="toggle"><input id="set-code" type="checkbox"> Generar código de canje al ganar (mostrar en caja)</label></div>
-      <div class="fld"><label class="toggle"><input id="set-reset" type="checkbox"> Reiniciar existencias automáticamente cada día</label></div>
-      <div class="fld"><label>PIN de acceso</label><input id="set-pin" type="text" placeholder="PIN"><div style="font-size:.76rem; color:var(--text-soft); margin-top:5px">Con este PIN se abre este panel desde el engranaje ⚙.</div></div>
+      <div class="fld"><label class="toggle"><input id="set-code" type="checkbox"> Generar código de canje al ganar</label></div>
+      <div class="fld"><label class="toggle"><input id="set-reset" type="checkbox"> Reiniciar existencias cada día</label></div>
+      <div class="adm-actions"><button class="primary" id="set-save">Guardar ajustes</button></div>
+      <div class="fld" style="margin-top:22px; border-top:1px solid var(--line); padding-top:16px">
+        <label>Modo de datos</label>
+        <div class="mech-opts" id="modo-opts">
+          <label data-v="nube"><input type="radio" name="modo" value="nube">☁ Nube (Supabase)</label>
+          <label data-v="demo"><input type="radio" name="modo" value="demo">📱 Demo (solo este equipo)</label>
+        </div>
+        <div style="font-size:.76rem; color:var(--text-soft); margin-top:6px">Nube: se comparte entre tu cel y la caja. Demo: solo local, para probar sin conexión.</div>
+      </div>
     </div>
-
-    <!-- GANADORES -->
     <div class="adm-pane" id="pane-ganadores">
       <div class="win-stat" id="win-stat"></div>
-      <div class="adm-actions">
-        <button id="win-export">📤 Exportar CSV</button>
-        <button id="win-clear" class="danger">🗑 Limpiar registro</button>
-      </div>
+      <div class="adm-actions"><button id="win-export">📤 Exportar CSV</button><button id="win-reload">↻ Actualizar</button></div>
       <div id="win-table" style="margin-top:12px"></div>
-    </div>
-
-    <!-- CANJEAR -->
-    <div class="adm-pane" id="pane-canjear">
-      <div class="fld"><label>Código de canje (el que muestra el cliente)</label>
-        <input id="rd-code" type="text" placeholder="MZ8-XXXX" autocomplete="off" style="text-transform:uppercase; font-family:var(--display); font-size:1.5rem; letter-spacing:.14em; text-align:center">
-      </div>
-      <div class="adm-actions"><button id="rd-find" style="background:var(--gold-dark); color:#f3ecd9; border-color:var(--gold-dark)">Buscar código</button></div>
-      <div id="rd-result" style="margin-top:16px"></div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script src="vendor/qrcode.js"></script>
 <script src="cotizador-data.js"></script>
+<script src="donativos-comun.js"></script>
 <script>
 (function(){
   "use strict";
-  const $ = s => document.querySelector(s);
-  const $$ = s => Array.from(document.querySelectorAll(s));
-  const MENU = (typeof COTIZADOR_MENU!=='undefined') ? COTIZADOR_MENU : [];
-  const LOGO_SEPIA = (typeof MOZZA_LOGO_SEPIA!=='undefined') ? MOZZA_LOGO_SEPIA : '';
-
-  const CKEY="mozza_tombola_cfg", WKEY="mozza_tombola_winners";
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const MENU=(typeof COTIZADOR_MENU!=='undefined')?COTIZADOR_MENU:[];
+  const LOGO_SEPIA=(typeof MOZZA_LOGO_SEPIA!=='undefined')?MOZZA_LOGO_SEPIA:'';
+  const HAS_DON=(typeof DON!=='undefined');
+  const FB_PAGE='https://www.facebook.com/share/1HwxUyNepJ/';
   const PALETTE=['#e0533d','#2a9d8f','#e9b949','#8367c7','#4a9d5b','#e07a5f','#3d7ea6','#d4729a','#c98a2b','#5aa0a8'];
   const EMOJIS=['🎁','☕','🍰','🥐','🧁','🍮','🍪','🥤','🍵','🧋','🍩','🥪','🫖','🍫','⭐','🎀'];
 
-  const DEF_CFG = { title:"¡Mozzafiato cumple 8 años!", sub:"Gira, gana y celebra con nosotros · ¡Gracias por tu preferencia!",
-    mechanic:"ambas", requireCode:true, resetDaily:true, lastReset:"", pin:"1234",
-    noPrizeLabel:"¡Sigue participando!", noPrizeWeight:35, prizes:[] };
+  let MODE=(function(){ try{ return localStorage.getItem('mozza_tombola_modo')||(HAS_DON?'nube':'demo'); }catch(e){ return HAS_DON?'nube':'demo'; } })();
+  function setMode(m){ MODE=m; try{ localStorage.setItem('mozza_tombola_modo',m); }catch(e){} STORE=(m==='nube'&&HAS_DON)?CloudStore:DemoStore; $('#modo-tag').textContent=(STORE===CloudStore?'☁ Nube':'📱 Demo'); }
 
-  let cfg = loadCfg(), winners = loadWinners();
-
-  function loadCfg(){ try{ const r=localStorage.getItem(CKEY); if(r){ const p=JSON.parse(r); return Object.assign({}, DEF_CFG, p, {prizes: Array.isArray(p.prizes)?p.prizes:[]}); } }catch(e){} return JSON.parse(JSON.stringify(DEF_CFG)); }
-  function saveCfg(){ try{ localStorage.setItem(CKEY, JSON.stringify(cfg)); }catch(e){} }
-  function loadWinners(){ try{ const r=localStorage.getItem(WKEY); if(r){ const a=JSON.parse(r); if(Array.isArray(a)) return a; } }catch(e){} return []; }
-  function saveWinners(){ try{ localStorage.setItem(WKEY, JSON.stringify(winners)); }catch(e){} }
-  function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-  function fechaHora(ts){ try{ return new Date(ts).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+  function toast(m,err){ const t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',err?3800:1900); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1700); }
-  function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); }
-  function genCode(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return 'MZ8-'+s; }
+  function errMsg(e){ if(HAS_DON&&DON.textoError) return DON.textoError(e); return (e&&e.message)||String(e||'Error'); }
+  const ERR_ES={ TICKET_NO_EXISTE:'Ese código de jugadas no existe.', SIN_JUGADAS_RESTANTES:'Ya usaste todas las jugadas de ese código.',
+    SIN_JUGADAS:'El monto no alcanza para una jugada.', PIN_INCORRECTO:'PIN de caja incorrecto.', NO_EXISTE:'No existe ese código.',
+    YA_CANJEADO:'Este premio YA fue entregado.', NO_AUTORIZADO:'Tu cuenta no tiene acceso.' };
+  function mapErr(code){ return ERR_ES[code]||code; }
+  function fechaHora(ts){ try{ return new Date(ts).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+  function qrSvg(txt){ if(HAS_DON&&DON.qrSvg) return DON.qrSvg(txt); return '<div style="font-family:monospace;font-size:1.2rem">'+esc(txt)+'</div>'; }
 
-  function maybeReset(){
-    if(cfg.resetDaily && cfg.lastReset!==todayStr()){
-      cfg.prizes.forEach(p=>{ if(p.stockMax>0) p.stockLeft=p.stockMax; });
-      cfg.lastReset=todayStr(); saveCfg();
-    }
-  }
+  const CloudStore={
+    async configGet(){ return await DON.rpc('tomb_config_get',{}); },
+    async adminGet(){ return await DON.rpc('tomb_admin_get',{},true); },
+    async ganadores(){ return await DON.rpc('tomb_ganadores_list',{p_limit:300},true); },
+    async configSet(p){ return await DON.rpc('tomb_config_set',{p},true); },
+    async premioUpsert(p){ return await DON.rpc('tomb_premio_upsert',{p},true); },
+    async premioDel(id){ return await DON.rpc('tomb_premio_del',{p_id:id},true); },
+    async cajaPinOk(pin){ return await DON.rpc('don_caja_pin_ok',{p_pin:pin}); },
+    async emitir(pin,monto,jug){ return await DON.rpc('tomb_emitir',{p_pin:pin,p_monto:(monto==null?null:+monto),p_jugadas:(jug==null?null:+jug)}); },
+    async ticketGet(code){ return await DON.rpc('tomb_ticket_get',{p_codigo:code}); },
+    async jugar(code){ return await DON.rpc('tomb_jugar',{p_codigo:code}); },
+    async canjeConsultar(pin,code){ return await DON.rpc('tomb_canje_consultar',{p_pin:pin,p_codigo:code}); },
+    async canjeMarcar(pin,code){ return await DON.rpc('tomb_canje_marcar',{p_pin:pin,p_codigo:code}); },
+    async marcarCompartido(code){ return await DON.rpc('tomb_marcar_compartido',{p_codigo:code}); },
+    isAdmin(){ return HAS_DON&&!!DON.getSesion(); },
+    async login(email,pass){ await DON.login(email,pass); },
+    logout(){ if(HAS_DON) DON.logout(); }
+  };
 
-  /* ───── motor de sorteo ───── */
-  function activePrizes(){ return cfg.prizes.filter(p=> (p.stockMax===0 || p.stockLeft>0) && (+p.weight||0)>0); }
-  function buildSegs(){
-    const segs = activePrizes().map(p=>({type:'prize', prize:p, weight:Math.max(0,+p.weight||0), label:p.name, emoji:p.emoji||'🎁'}));
-    if((+cfg.noPrizeWeight||0)>0) segs.push({type:'none', weight:+cfg.noPrizeWeight, label:cfg.noPrizeLabel||'¡Sigue participando!', emoji:'🍀'});
-    return segs;
-  }
-  function totW(segs){ return segs.reduce((a,s)=>a+s.weight,0); }
-  function drawSeg(segs){ const t=totW(segs); if(t<=0) return null; let r=Math.random()*t; for(const s of segs){ if(r<s.weight) return s; r-=s.weight; } return segs[segs.length-1]; }
-  function award(seg){
-    if(seg.type==='prize'){
-      if(seg.prize.stockMax>0) seg.prize.stockLeft=Math.max(0, seg.prize.stockLeft-1);
-      const code=genCode();
-      winners.unshift({ code, prize:seg.prize.name, emoji:seg.prize.emoji||'🎁', ts:Date.now() });
-      saveWinners(); saveCfg();
-      return { win:true, prize:seg.prize, code };
-    }
-    return { win:false };
-  }
+  const D_CFG='mozza_tombola_cfg',D_PRE='mozza_tombola_premios',D_TKT='mozza_tombola_tickets',D_WIN='mozza_tombola_winners',D_PIN='mozza_tombola_cajapin',D_ADM='mozza_tombola_admpin';
+  function dLoad(k,def){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):def; }catch(e){ return def; } }
+  function dSave(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function dCfg(){ return Object.assign({titulo:'¡Mozzafiato cumple 8 años!',subtitulo:'Gira, gana y celebra con nosotros',mecanica:'ambas',require_code:true,reset_diario:true,regla_monto:100,regla_tope:0,no_premio_peso:35,no_premio_label:'¡Sigue participando!',last_reset:''},dLoad(D_CFG,{})); }
+  function dCode(pfx){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return pfx+'-'+s; }
+  function dReset(){ const c=dCfg(); const today=new Date().toDateString(); if(c.reset_diario&&c.last_reset!==today){ const pr=dLoad(D_PRE,[]); pr.forEach(p=>{ if(p.stock_max>0) p.stock_left=p.stock_max; }); dSave(D_PRE,pr); c.last_reset=today; dSave(D_CFG,c); } }
+  const DemoStore={
+    async configGet(){ dReset(); return {config:dCfg(),premios:dLoad(D_PRE,[]).filter(p=>p.activo!==false)}; },
+    async adminGet(){ dReset(); const w=dLoad(D_WIN,[]); return {config:dCfg(),premios:dLoad(D_PRE,[]),stats:{ganados:w.length,entregados:w.filter(x=>x.entregado).length,hoy:w.filter(x=>new Date(x.ganado_en).toDateString()===new Date().toDateString()).length,tickets:dLoad(D_TKT,[]).length}}; },
+    async ganadores(){ return dLoad(D_WIN,[]); },
+    async configSet(p){ const c=dCfg(); Object.keys(p).forEach(k=>{ if(p[k]!==undefined&&p[k]!==null) c[k]=p[k]; }); dSave(D_CFG,c); return await this.adminGet(); },
+    async premioUpsert(p){ const pr=dLoad(D_PRE,[]); if(p.id){ const i=pr.findIndex(x=>x.id===p.id); if(i>=0){ const cur=pr[i]; Object.keys(p).forEach(k=>{ if(p[k]!==undefined) cur[k]=p[k]; }); if(p.stock_max!==undefined){ if(p.stock_max>0&&cur.stock_left===0) cur.stock_left=p.stock_max; if(p.stock_max===0) cur.stock_left=0; } } } else { pr.push({id:dCode('P').toLowerCase(),nombre:p.nombre,emoji:p.emoji||'🎁',peso:p.peso==null?10:p.peso,stock_max:p.stock_max||0,stock_left:p.stock_max||0,activo:true,orden:pr.length}); } dSave(D_PRE,pr); return await this.adminGet(); },
+    async premioDel(id){ dSave(D_PRE,dLoad(D_PRE,[]).filter(x=>x.id!==id)); return await this.adminGet(); },
+    async cajaPinOk(pin){ return pin===String(dLoad(D_PIN,'1234')); },
+    async emitir(pin,monto,jug){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const c=dCfg(); let n=0; if(jug&&+jug>0) n=+jug; else if(monto&&c.regla_monto>0) n=Math.floor(+monto/c.regla_monto); if(c.regla_tope>0&&n>c.regla_tope) n=c.regla_tope; if(n<1) return {error:'SIN_JUGADAS'}; const t={id:dCode('T'),codigo:dCode('JUG'),jugadas_total:n,jugadas_usadas:0,monto:monto?+monto:null,creado_en:Date.now()}; const ts=dLoad(D_TKT,[]); ts.push(t); dSave(D_TKT,ts); return {codigo:t.codigo,jugadas:n,monto:t.monto}; },
+    async ticketGet(code){ const t=dLoad(D_TKT,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; return {codigo:t.codigo,total:t.jugadas_total,usadas:t.jugadas_usadas,restantes:t.jugadas_total-t.jugadas_usadas}; },
+    async jugar(code){ dReset(); const ts=dLoad(D_TKT,[]); const t=ts.find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; if(t.jugadas_usadas>=t.jugadas_total) return {error:'SIN_JUGADAS_RESTANTES'}; const c=dCfg(); const pr=dLoad(D_PRE,[]).filter(p=>p.activo!==false&&(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)); let total=pr.reduce((a,p)=>a+(+p.peso||0),0)+Math.max(0,+c.no_premio_peso||0); t.jugadas_usadas++; dSave(D_TKT,ts); const rest=t.jugadas_total-t.jugadas_usadas; if(total<=0) return {win:false,label:c.no_premio_label,restantes:rest}; let r=Math.random()*total,acc=0,chosen=null; for(const p of pr){ acc+=(+p.peso||0); if(r<acc){ chosen=p; break; } } if(!chosen) return {win:false,label:c.no_premio_label,restantes:rest}; if(chosen.stock_max>0){ const all=dLoad(D_PRE,[]); const cp=all.find(x=>x.id===chosen.id); if(cp){ cp.stock_left=Math.max(0,cp.stock_left-1); dSave(D_PRE,all); } } const code2=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:code2,premio_nombre:chosen.nombre,emoji:chosen.emoji,ganado_en:Date.now(),entregado:false}); dSave(D_WIN,w); return {win:true,premio:chosen.nombre,emoji:chosen.emoji,codigo:code2,require_code:c.require_code,restantes:rest}; },
+    async canjeConsultar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const g=dLoad(D_WIN,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; return {codigo:g.codigo,premio:g.premio_nombre,emoji:g.emoji,ganado_en:g.ganado_en,entregado:g.entregado,entregado_en:g.entregado_en}; },
+    async canjeMarcar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; if(g.entregado) return {error:'YA_CANJEADO',entregado_en:g.entregado_en}; g.entregado=true; g.entregado_en=Date.now(); dSave(D_WIN,w); return {ok:true}; },
+    async marcarCompartido(code){ const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(g){ g.compartido=true; dSave(D_WIN,w); } return {ok:true}; },
+    isAdmin(){ return DemoStore._adm===true; },
+    async login(email,pass){ if(pass!==String(dLoad(D_ADM,'1234'))) throw new Error('PIN incorrecto'); DemoStore._adm=true; },
+    logout(){ DemoStore._adm=false; }
+  };
 
-  /* ───── CONFETTI ───── */
-  const cc=$('#confetti'), cx=cc.getContext('2d'); let parts=[], raf=null;
-  function resizeCC(){ cc.width=innerWidth; cc.height=innerHeight; }
-  resizeCC(); addEventListener('resize', resizeCC);
-  function confetti(burst){
-    for(let i=0;i<(burst||150);i++){
-      parts.push({ x:Math.random()*cc.width, y:-20-Math.random()*cc.height*0.3,
-        vx:(Math.random()-0.5)*4, vy:2+Math.random()*4, g:0.08+Math.random()*0.06,
-        s:5+Math.random()*7, c:PALETTE[Math.floor(Math.random()*PALETTE.length)],
-        rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.3, life:120+Math.random()*60 });
-    }
-    if(!raf) loopCC();
-  }
-  function loopCC(){
-    cx.clearRect(0,0,cc.width,cc.height);
-    parts=parts.filter(p=>p.life>0 && p.y<cc.height+30);
-    parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life--;
-      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle=p.c; cx.globalAlpha=Math.min(1,p.life/40);
-      cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); cx.restore(); });
-    if(parts.length){ raf=requestAnimationFrame(loopCC); } else { cx.clearRect(0,0,cc.width,cc.height); raf=null; }
-  }
+  let STORE; setMode(MODE);
 
-  /* ───── globos de fondo ───── */
-  (function balloons(){ const box=$('#balloons'); for(let i=0;i<7;i++){ const b=document.createElement('div'); b.className='balloon';
-    b.style.left=(Math.random()*96)+'%'; b.style.background=PALETTE[i%PALETTE.length];
-    b.style.animationDuration=(16+Math.random()*14)+'s'; b.style.animationDelay=(-Math.random()*20)+'s';
-    b.style.width=(34+Math.random()*26)+'px'; b.style.height=(parseFloat(b.style.width)*1.25)+'px'; box.appendChild(b); } })();
+  let cfg={title:'',sub:'',mecanica:'ambas',require_code:true}, premios=[], ticket=null;
+  function normCfg(c){ return {title:c.titulo||'',sub:c.subtitulo||'',mecanica:c.mecanica||'ambas',require_code:c.require_code!==false,no_premio_peso:+c.no_premio_peso||0,no_premio_label:c.no_premio_label||'¡Sigue participando!'}; }
+  async function loadConfig(){ try{ const d=await STORE.configGet(); cfg=normCfg(d.config); premios=d.premios||[]; applyBranding(); return true; }catch(e){ toast(errMsg(e),true); return false; } }
+  function applyBranding(){ if(LOGO_SEPIA){ const l=$('#brand-logo'); l.src=LOGO_SEPIA; l.style.display='block'; $('#brand-name').style.display='none'; } $('#play-title').textContent=cfg.title; $('#play-sub').textContent=cfg.sub; }
+  function buildSegs(){ const segs=premios.filter(p=>(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)).map(p=>({type:'prize',name:p.nombre,emoji:p.emoji||'🎁',weight:+p.peso})); if((+cfg.no_premio_peso||0)>0) segs.push({type:'none',label:cfg.no_premio_label,emoji:'🍀',weight:+cfg.no_premio_peso}); return segs; }
+  function totW(s){ return s.reduce((a,x)=>a+x.weight,0); }
 
-  /* ───── RULETA ───── */
-  const wheel=$('#wheel'), wx=wheel.getContext('2d'); let wheelRot=0, spinning=false, wheelSegs=[];
-  function drawWheel(){
-    wheelSegs=buildSegs();
-    const R=wheel.width/2, cxw=R, cyw=R;
-    wx.clearRect(0,0,wheel.width,wheel.height);
-    const segs=wheelSegs, tot=totW(segs);
-    if(!segs.length || tot<=0){
-      wx.fillStyle='#e5dfd0'; wx.beginPath(); wx.arc(cxw,cyw,R-6,0,6.2832); wx.fill();
-      wx.fillStyle='#8b7a52'; wx.font='bold 34px Playfair Display, serif'; wx.textAlign='center'; wx.textBaseline='middle';
-      wx.fillText('Configura', cxw, cyw-18); wx.fillText('premios', cxw, cyw+24); return;
-    }
-    let ang=-Math.PI/2; // empezar arriba
-    segs.forEach((s,i)=>{
-      const arc=(s.weight/tot)*2*Math.PI;
-      wx.beginPath(); wx.moveTo(cxw,cyw); wx.arc(cxw,cyw,R-6,ang,ang+arc); wx.closePath();
-      wx.fillStyle = s.type==='none' ? '#b9ac8d' : PALETTE[i%PALETTE.length]; wx.fill();
-      wx.strokeStyle='rgba(255,255,255,.85)'; wx.lineWidth=3; wx.stroke();
-      // etiqueta
-      wx.save(); wx.translate(cxw,cyw); wx.rotate(ang+arc/2);
-      wx.textAlign='right'; wx.textBaseline='middle'; wx.fillStyle='#fff';
-      wx.font='40px serif'; wx.fillText(s.emoji, R-30, -14);
-      wx.font='bold 20px Playfair Display, serif';
-      let lbl=s.label; if(lbl.length>16) lbl=lbl.slice(0,15)+'…';
-      wx.fillText(lbl, R-22, 16);
-      wx.restore();
-      ang+=arc;
-    });
-  }
-  function spin(){
-    if(spinning) return;
-    const segs=wheelSegs=buildSegs(), tot=totW(segs);
-    if(!segs.length||tot<=0){ toast('Agrega premios en el panel'); return; }
-    const target=drawSeg(segs); if(!target) return;
-    // ángulo centro del segmento objetivo (0 = arriba, horario)
-    let acc=0, mid=0;
-    for(const s of segs){ const arc=(s.weight/tot)*360; if(s===target){ mid=acc+arc/2; break; } acc+=arc; }
-    spinning=true;
-    const spins=6, jitter=(Math.random()-0.5)* Math.min(30,(target.weight/tot)*360*0.6);
-    const finalRot = 360*spins - mid + jitter; // llevar el centro al puntero (arriba)
-    wheelRot += (finalRot - (wheelRot%360));
-    wheel.style.transform='rotate('+wheelRot+'deg)';
-    setTimeout(()=>{ spinning=false; const res=award(target); showResult(res); drawWheel(); }, 5100);
+  const cc=$('#confetti'),cx=cc.getContext('2d'); let parts=[],raf=null;
+  function rsz(){ cc.width=innerWidth; cc.height=innerHeight; } rsz(); addEventListener('resize',rsz);
+  function confetti(n){ for(let i=0;i<(n||160);i++) parts.push({x:Math.random()*cc.width,y:-20-Math.random()*cc.height*0.3,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,g:.08+Math.random()*.06,s:5+Math.random()*7,c:PALETTE[Math.floor(Math.random()*PALETTE.length)],rot:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:120+Math.random()*60}); if(!raf) loopCC(); }
+  function loopCC(){ cx.clearRect(0,0,cc.width,cc.height); parts=parts.filter(p=>p.life>0&&p.y<cc.height+30); parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life--; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle=p.c; cx.globalAlpha=Math.min(1,p.life/40); cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); cx.restore(); }); if(parts.length) raf=requestAnimationFrame(loopCC); else { cx.clearRect(0,0,cc.width,cc.height); raf=null; } }
+  (function(){ const box=$('#balloons'); for(let i=0;i<7;i++){ const b=document.createElement('div'); b.className='balloon'; b.style.left=(Math.random()*96)+'%'; b.style.background=PALETTE[i%PALETTE.length]; b.style.animationDuration=(16+Math.random()*14)+'s'; b.style.animationDelay=(-Math.random()*20)+'s'; const w=34+Math.random()*26; b.style.width=w+'px'; b.style.height=(w*1.25)+'px'; box.appendChild(b); } })();
+
+  const wheel=$('#wheel'),wx=wheel.getContext('2d'); let wheelRot=0,spinning=false,wheelSegs=[];
+  function drawWheel(){ wheelSegs=buildSegs(); const R=wheel.width/2; wx.clearRect(0,0,wheel.width,wheel.height); const segs=wheelSegs,tot=totW(segs); if(!segs.length||tot<=0){ wx.fillStyle='#e5dfd0'; wx.beginPath(); wx.arc(R,R,R-6,0,6.2832); wx.fill(); wx.fillStyle='#8b7a52'; wx.font='bold 34px Playfair Display,serif'; wx.textAlign='center'; wx.textBaseline='middle'; wx.fillText('Sin premios',R,R); return; } let ang=-Math.PI/2; segs.forEach((s,i)=>{ const arc=(s.weight/tot)*2*Math.PI; wx.beginPath(); wx.moveTo(R,R); wx.arc(R,R,R-6,ang,ang+arc); wx.closePath(); wx.fillStyle=s.type==='none'?'#b9ac8d':PALETTE[i%PALETTE.length]; wx.fill(); wx.strokeStyle='rgba(255,255,255,.85)'; wx.lineWidth=3; wx.stroke(); wx.save(); wx.translate(R,R); wx.rotate(ang+arc/2); wx.textAlign='right'; wx.textBaseline='middle'; wx.fillStyle='#fff'; wx.font='40px serif'; wx.fillText(s.emoji,R-30,-14); wx.font='bold 20px Playfair Display,serif'; let l=(s.type==='none')?s.label:s.name; if(l.length>16) l=l.slice(0,15)+'…'; wx.fillText(l,R-22,16); wx.restore(); ang+=arc; }); }
+  async function spin(){
+    if(spinning) return; if(!ticket||ticket.restantes<=0){ toast('No te quedan jugadas'); return; }
+    const segs=wheelSegs=buildSegs(),tot=totW(segs); if(!segs.length||tot<=0){ toast('No hay premios configurados'); return; }
+    spinning=true; $('#spin-btn').disabled=true;
+    let res; try{ res=await STORE.jugar(ticket.codigo); }catch(e){ spinning=false; $('#spin-btn').disabled=false; toast(errMsg(e),true); return; }
+    if(res.error){ spinning=false; $('#spin-btn').disabled=false; toast(mapErr(res.error),true); if(res.error==='SIN_JUGADAS_RESTANTES'){ ticket.restantes=0; updateJug(); } return; }
+    ticket.restantes=res.restantes;
+    let target=res.win?segs.find(s=>s.type==='prize'&&s.name===res.premio):segs.find(s=>s.type==='none'); if(!target) target=segs[Math.floor(Math.random()*segs.length)];
+    let acc=0,mid=0; for(const s of segs){ const arc=(s.weight/tot)*360; if(s===target){ mid=acc+arc/2; break; } acc+=arc; }
+    const finalRot=360*6-mid; wheelRot+=(finalRot-(((wheelRot%360)+360)%360)); wheel.style.transform='rotate('+wheelRot+'deg)';
+    setTimeout(()=>{ spinning=false; $('#spin-btn').disabled=false; updateJug(); showResult(res); drawWheel(); },5100);
   }
 
-  /* ───── RASPADITO ───── */
-  const sc=$('#scratch-canvas'), sctx=sc.getContext('2d'); let scResult=null, scRevealed=false, scDrawing=false;
-  function sizeScratch(){ const wrap=sc.parentElement; sc.width=wrap.clientWidth; sc.height=wrap.clientHeight; }
-  function newScratch(){
-    const segs=buildSegs(), tot=totW(segs);
-    if(!segs.length||tot<=0){ toast('Agrega premios en el panel'); return; }
-    scResult=drawSeg(segs); scRevealed=false;
-    const seg=scResult;
-    const pz=$('#scratch-prize');
-    pz.innerHTML='<div class="sp-emoji">'+ (seg.emoji) +'</div><div class="sp-name">'+ esc(seg.type==='none'?seg.label:seg.prize.name) +'</div><div class="sp-sub">'+ (seg.type==='none'?'¡Gracias por participar!':'¡Te lo ganaste!') +'</div>';
-    $('#rasp-new').style.display='none';
-    sizeScratch();
-    // capa de "foil"
-    const g=sctx.createLinearGradient(0,0,sc.width,sc.height);
-    g.addColorStop(0,'#c4ad82'); g.addColorStop(.5,'#8b7a52'); g.addColorStop(1,'#c4ad82');
+  const sc=$('#scratch-canvas'),sctx=sc.getContext('2d'); let scResult=null,scRevealed=false,scDrawing=false,scBusy=false;
+  function sizeScratch(){ const w=sc.parentElement; sc.width=w.clientWidth; sc.height=w.clientHeight; }
+  async function newScratch(){
+    if(!ticket||ticket.restantes<=0){ toast('No te quedan jugadas'); return; }
+    if(scBusy) return; scBusy=true; $('#rasp-new').style.display='none';
+    let res; try{ res=await STORE.jugar(ticket.codigo); }catch(e){ scBusy=false; toast(errMsg(e),true); return; }
+    if(res.error){ scBusy=false; toast(mapErr(res.error),true); if(res.error==='SIN_JUGADAS_RESTANTES'){ ticket.restantes=0; updateJug(); } return; }
+    ticket.restantes=res.restantes; updateJug(); scResult=res; scRevealed=false;
+    const name=res.win?res.premio:(res.label||cfg.no_premio_label),emoji=res.win?res.emoji:'🍀';
+    $('#scratch-prize').innerHTML='<div class="sp-emoji">'+emoji+'</div><div class="sp-name">'+esc(name)+'</div><div class="sp-sub">'+(res.win?'¡Te lo ganaste!':'¡Gracias por participar!')+'</div>';
+    sizeScratch(); const g=sctx.createLinearGradient(0,0,sc.width,sc.height); g.addColorStop(0,'#c4ad82'); g.addColorStop(.5,'#8b7a52'); g.addColorStop(1,'#c4ad82');
     sctx.globalCompositeOperation='source-over'; sctx.fillStyle=g; sctx.fillRect(0,0,sc.width,sc.height);
-    sctx.fillStyle='rgba(255,255,255,.75)'; sctx.font='bold 26px Playfair Display, serif'; sctx.textAlign='center'; sctx.textBaseline='middle';
-    sctx.fillText('✦ RASPA AQUÍ ✦', sc.width/2, sc.height/2);
-    sctx.font='16px Libre Baskerville, serif'; sctx.fillText('8º Aniversario Mozzafiato', sc.width/2, sc.height/2+28);
-    sc.style.display='block';
+    sctx.fillStyle='rgba(255,255,255,.75)'; sctx.font='bold 26px Playfair Display,serif'; sctx.textAlign='center'; sctx.textBaseline='middle';
+    sctx.fillText('✦ RASPA AQUÍ ✦',sc.width/2,sc.height/2); sctx.font='16px Libre Baskerville,serif'; sctx.fillText('8º Aniversario Mozzafiato',sc.width/2,sc.height/2+28);
+    sc.style.display='block'; scBusy=false;
   }
-  function scratchAt(x,y){
-    sctx.globalCompositeOperation='destination-out';
-    sctx.beginPath(); sctx.arc(x,y,24,0,6.2832); sctx.fill();
-  }
-  function scratchPct(){
-    const img=sctx.getImageData(0,0,sc.width,sc.height).data; let clear=0, tot=0;
-    for(let i=3;i<img.length;i+=4*40){ tot++; if(img[i]===0) clear++; }
-    return tot? clear/tot : 0;
-  }
-  function scPos(e){ const r=sc.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(sc.width/r.width), y:(t.clientY-r.top)*(sc.height/r.height)}; }
-  function scStart(e){ if(scRevealed) return; scDrawing=true; const p=scPos(e); scratchAt(p.x,p.y); e.preventDefault(); }
-  function scMove(e){ if(!scDrawing||scRevealed) return; const p=scPos(e); scratchAt(p.x,p.y); if(scratchPct()>0.45) revealScratch(); e.preventDefault(); }
+  function scratchAt(x,y){ sctx.globalCompositeOperation='destination-out'; sctx.beginPath(); sctx.arc(x,y,24,0,6.2832); sctx.fill(); }
+  function scratchPct(){ const d=sctx.getImageData(0,0,sc.width,sc.height).data; let cl=0,t=0; for(let i=3;i<d.length;i+=160){ t++; if(d[i]===0) cl++; } return t?cl/t:0; }
+  function scPos(e){ const r=sc.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(sc.width/r.width),y:(t.clientY-r.top)*(sc.height/r.height)}; }
+  function scStart(e){ if(scRevealed||!scResult) return; scDrawing=true; const p=scPos(e); scratchAt(p.x,p.y); e.preventDefault(); }
+  function scMove(e){ if(!scDrawing||scRevealed) return; const p=scPos(e); scratchAt(p.x,p.y); if(scratchPct()>.45) revealScratch(); e.preventDefault(); }
   function scEnd(){ scDrawing=false; }
-  function revealScratch(){
-    if(scRevealed) return; scRevealed=true;
-    sctx.clearRect(0,0,sc.width,sc.height); sc.style.display='none';
-    const res=award(scResult);
-    setTimeout(()=>{ showResult(res); $('#rasp-new').style.display='inline-block'; }, 450);
-  }
+  function revealScratch(){ if(scRevealed) return; scRevealed=true; sctx.clearRect(0,0,sc.width,sc.height); sc.style.display='none'; setTimeout(()=>{ showResult(scResult); $('#rasp-new').style.display=(ticket&&ticket.restantes>0)?'inline-block':'none'; },450); }
   sc.addEventListener('mousedown',scStart); sc.addEventListener('mousemove',scMove); addEventListener('mouseup',scEnd);
   sc.addEventListener('touchstart',scStart,{passive:false}); sc.addEventListener('touchmove',scMove,{passive:false}); sc.addEventListener('touchend',scEnd);
 
-  /* ───── RESULTADO ───── */
   function showResult(res){
-    const ov=$('#ov');
+    const card=$('#ov-card');
     if(res.win){
-      confetti(220);
-      $('#ov-emoji').textContent=res.prize.emoji||'🎉';
-      $('#ov-ttl').textContent='¡Felicidades! 🎉';
-      $('#ov-prize').textContent='Ganaste: '+res.prize.name;
-      $('#ov-msg').textContent='¡Gracias por celebrar nuestros 8 años contigo!';
-      if(cfg.requireCode){ $('#ov-code').style.display='block'; $('#ov-code-v').textContent=res.code; }
-      else $('#ov-code').style.display='none';
+      confetti(230);
+      let h=(LOGO_SEPIA?'<img class="fel-logo" src="'+LOGO_SEPIA+'" alt="">':'')+
+        '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
+      if(cfg.require_code&&res.codigo){
+        h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>';
+        h+='<div class="fel-cta">📸 ¡Súbela a Facebook y etiqueta a <b>Mozzafiato</b>! Muestra este código en caja para recibir tu premio 🎁</div>';
+        h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir</button><button class="btn-fb" id="fel-fb">Facebook</button></div>';
+        h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Seguir jugando</button></div>';
+      } else {
+        h+='<div class="ov-msg">¡Gracias por celebrar nuestros 8 años contigo!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
+      }
+      card.innerHTML=h;
+      if($('#fel-share')) $('#fel-share').onclick=()=>compartirFelicitacion(res);
+      if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} window.open(FB_PAGE,'_blank','noopener'); };
     } else {
-      $('#ov-emoji').textContent='🍀';
-      $('#ov-ttl').textContent='¡Casi!';
-      $('#ov-prize').textContent=cfg.noPrizeLabel||'¡Sigue participando!';
-      $('#ov-msg').textContent='Esta vez no tocó premio, pero gracias por jugar. ¡Vuelve a intentar!';
-      $('#ov-code').style.display='none';
+      card.innerHTML='<div class="ov-emoji">🍀</div><div class="ov-ttl">¡Casi!</div><div class="ov-prize">'+esc(res.label||cfg.no_premio_label)+'</div><div class="ov-msg">Esta vez no tocó premio. ¡Gracias por jugar!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
     }
-    ov.classList.add('on');
+    $('#ov-again').onclick=afterPlay; $('#ov').classList.add('on');
   }
-  $('#ov-again').addEventListener('click', ()=>{ $('#ov').classList.remove('on'); goHome(); });
+  function afterPlay(){ $('#ov').classList.remove('on'); if(ticket&&ticket.restantes>0){ goChooser(); } else { toast('Se acabaron tus jugadas. ¡Gracias!'); resetTicket(); } }
 
-  /* ───── navegación juego ───── */
-  function applyBranding(){
-    $('#brand-name').textContent='Mozzafiato';
-    if(LOGO_SEPIA){ const l=$('#brand-logo'); l.src=LOGO_SEPIA; l.style.display='block'; $('#brand-name').style.display='none'; }
-    $('#play-title').textContent=cfg.title; $('#play-sub').textContent=cfg.sub;
+  function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+  function svgToImg(svg){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))); }); }
+  function wrap(g,txt,x,y,max,lh){ const words=String(txt||'').split(' '); let line='',yy=y; for(const w of words){ const t=line+w+' '; if(g.measureText(t).width>max&&line){ g.fillText(line.trim(),x,yy); line=w+' '; yy+=lh; } else line=t; } g.fillText(line.trim(),x,yy); }
+  async function felicitacionCanvas(res){
+    const W=720,H=960,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    g.fillStyle='#faf8f3'; g.fillRect(0,0,W,H); g.strokeStyle='#c4ad82'; g.lineWidth=8; g.strokeRect(20,20,W-40,H-40); g.textAlign='center';
+    const logo=LOGO_SEPIA?await loadImg(LOGO_SEPIA):null; if(logo){ const lw=320,lh=lw*(logo.height/logo.width); g.drawImage(logo,(W-lw)/2,60,lw,lh); }
+    g.fillStyle='#5e4f30'; g.font='900 70px Playfair Display,serif'; g.fillText('¡Gané! 🎉',W/2,320);
+    g.font='800 44px Playfair Display,serif'; g.fillText('8º Aniversario',W/2,380);
+    g.fillStyle='#e0533d'; g.font='700 40px Playfair Display,serif'; wrap(g,res.premio,W/2,450,W-140,46);
+    const qi=await svgToImg(qrSvg(res.codigo)); if(qi){ const s=220; g.fillStyle='#fff'; g.fillRect((W-s)/2-10,560-10,s+20,s+20); g.drawImage(qi,(W-s)/2,560,s,s); }
+    g.fillStyle='#5e4f30'; g.font='800 40px Playfair Display,serif'; g.fillText(res.codigo,W/2,840);
+    g.fillStyle='#6b5d3f'; g.font='italic 24px Libre Baskerville,serif'; g.fillText('Etiqueta a Mozzafiato y preséntalo en caja',W/2,890);
+    return cv;
   }
-  function goHome(){
-    $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on');
-    const m=cfg.mechanic;
-    if(m==='ruleta'){ openRuleta(); }
-    else if(m==='rasp'){ openRasp(); }
-    else { $('#chooser').style.display='flex'; }
-    if(m!=='ambas') $('#chooser').style.display='none';
+  async function compartirFelicitacion(res){
+    try{ STORE.marcarCompartido(res.codigo); }catch(e){}
+    const msg='¡Gané en el 8º aniversario de Mozzafiato! 🎉 '+res.premio+' · Síguenos: '+FB_PAGE;
+    try{
+      const cv=await felicitacionCanvas(res); const blob=await new Promise(r=>cv.toBlob(r,'image/png',.95));
+      const file=new File([blob],'felicitacion-mozzafiato.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:msg}); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Imagen descargada');
+    }catch(e){ if(e&&e.name==='AbortError') return; toast('No se pudo compartir',true); }
   }
+
+  function updateJug(){ $('#jug-rest').textContent=ticket?ticket.restantes:0; }
+  function goChooser(){ $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); const m=cfg.mecanica; if(m==='ruleta') openRuleta(); else if(m==='rasp') openRasp(); else $('#chooser').style.display='flex'; if(m!=='ambas') $('#chooser').style.display='none'; }
   function openRuleta(){ $('#chooser').style.display='none'; $('#stage-rasp').classList.remove('on'); $('#stage-ruleta').classList.add('on'); drawWheel(); }
   function openRasp(){ $('#chooser').style.display='none'; $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.add('on'); newScratch(); }
-  $('#pick-ruleta').addEventListener('click', openRuleta);
-  $('#pick-rasp').addEventListener('click', openRasp);
-  $$('.back-btn').forEach(b=> b.addEventListener('click', ()=>{ if(cfg.mechanic==='ambas'){ $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); $('#chooser').style.display='flex'; } }));
-  $('#spin-btn').addEventListener('click', spin);
-  $('#rasp-new').addEventListener('click', newScratch);
-
-  /* ───── GATE / ADMIN ───── */
-  $('#gear').addEventListener('click', ()=>{ $('#gate').classList.add('on'); $('#pin').value=''; $('#pin-err').textContent=''; setTimeout(()=>$('#pin').focus(),100); });
-  $('#pin-cancel').addEventListener('click', ()=> $('#gate').classList.remove('on'));
-  $('#pin-btn').addEventListener('click', tryPin);
-  $('#pin').addEventListener('keydown', e=>{ if(e.key==='Enter') tryPin(); });
-  function tryPin(){ if($('#pin').value===String(cfg.pin)){ $('#gate').classList.remove('on'); openAdmin(); } else { $('#pin-err').textContent='PIN incorrecto'; } }
-  $('#adm-play').addEventListener('click', ()=>{ $('#admin').classList.remove('on'); applyBranding(); goHome(); });
-
-  function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); renderPrizes(); fillSettings(); renderWinners(); }
-  $$('.adm-tab').forEach(t=> t.addEventListener('click', ()=>{
-    $$('.adm-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
-    $$('.adm-pane').forEach(p=>p.classList.remove('on')); $('#pane-'+t.dataset.pane).classList.add('on');
-    if(t.dataset.pane==='ganadores') renderWinners();
-    if(t.dataset.pane==='canjear') renderRedeem();
-  }));
-
-  /* catálogo */
-  function buildCatFilter(){ const sel=$('#pz-cat'); if(sel.dataset.done) return; const cats=[...new Set(MENU.map(i=>i.cat))];
-    cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }); sel.dataset.done='1'; }
-  function renderCatalog(){
-    const q=($('#pz-search').value||'').toLowerCase().trim(), cf=$('#pz-cat').value;
-    const list=$('#pz-catlist'); list.innerHTML='';
-    let items=MENU.filter(i=>{ if(cf&&i.cat!==cf) return false; if(q && !(i.name+' '+i.cat).toLowerCase().includes(q)) return false; return true; });
-    if(!items.length){ list.innerHTML='<div class="empty">Sin resultados.</div>'; return; }
-    const groups={}; items.forEach(i=>{ (groups[i.cat]=groups[i.cat]||[]).push(i); });
-    Object.keys(groups).forEach(cat=>{
-      const g=document.createElement('div'); g.className='cat-g'; g.textContent=cat; list.appendChild(g);
-      groups[cat].forEach(i=>{ const row=document.createElement('div'); row.className='cit';
-        row.innerHTML='<span class="cn">'+esc(i.name)+'</span>';
-        const b=document.createElement('button'); b.className='add'; b.textContent='+'; b.title='Agregar como premio';
-        b.addEventListener('click', ()=> addPrize(i)); row.appendChild(b); list.appendChild(row); });
-    });
+  $('#pick-ruleta').onclick=openRuleta; $('#pick-rasp').onclick=openRasp;
+  $$('.back-btn').forEach(b=>b.onclick=()=>{ if(cfg.mecanica==='ambas'){ $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); $('#chooser').style.display='flex'; } });
+  $('#spin-btn').onclick=spin; $('#rasp-new').onclick=newScratch;
+  $('#salir-ticket').onclick=()=>resetTicket();
+  function resetTicket(){ ticket=null; $('#game-zone').style.display='none'; $('#ticket-box').style.display='block'; $('#ticket-input').value=''; $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); }
+  async function startTicket(code){
+    code=String(code||'').trim().toUpperCase(); if(code&&!/^JUG-/.test(code)&&/^[A-Z0-9]{4}$/.test(code)) code='JUG-'+code;
+    if(!code){ $('#ticket-err').textContent='Escribe tu código'; return; }
+    $('#ticket-err').textContent=''; $('#ticket-go').disabled=true;
+    try{ const t=await STORE.ticketGet(code); if(t.error){ $('#ticket-err').textContent=mapErr(t.error); $('#ticket-go').disabled=false; return; } if(t.restantes<=0){ $('#ticket-err').textContent='Ese código ya no tiene jugadas.'; $('#ticket-go').disabled=false; return; } ticket={codigo:t.codigo,restantes:t.restantes}; }
+    catch(e){ $('#ticket-err').textContent=errMsg(e); $('#ticket-go').disabled=false; return; }
+    $('#ticket-go').disabled=false; $('#ticket-box').style.display='none'; $('#game-zone').style.display='flex'; updateJug(); goChooser();
   }
-  $('#pz-search').addEventListener('input', renderCatalog);
-  $('#pz-cat').addEventListener('change', renderCatalog);
-  function addPrize(i){
-    if(cfg.prizes.some(p=>p.name===i.name)){ toast('Ya está en los premios'); return; }
-    cfg.prizes.push({ id:uid(), name:i.name, emoji:EMOJIS[cfg.prizes.length%EMOJIS.length], weight:10, stockMax:0, stockLeft:0 });
-    saveCfg(); renderPrizes(); toast(i.name+' agregado');
-  }
+  $('#ticket-go').onclick=()=>startTicket($('#ticket-input').value);
+  $('#ticket-input').addEventListener('keydown',e=>{ if(e.key==='Enter') startTicket($('#ticket-input').value); });
 
-  /* premios */
-  function renderPrizes(){
-    const box=$('#pz-list'); box.innerHTML='';
-    if(!cfg.prizes.length){ box.innerHTML='<div class="empty">Aún no hay premios. Búscalos arriba y agrégalos con +.</div>'; }
-    cfg.prizes.forEach(p=>{
-      const row=document.createElement('div'); row.className='pz';
-      row.innerHTML =
-        '<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2">'+
-        '<div class="pz-name" title="'+esc(p.name)+'">'+esc(p.name)+'</div>'+
-        '<input class="pz-w" type="number" min="0" value="'+(p.weight)+'">'+
-        '<input class="pz-s" type="number" min="0" value="'+(p.stockMax)+'" title="0 = ilimitado">'+
-        '<div class="pz-odds" data-odds="'+p.id+'">—</div>'+
-        '<button class="pz-del" title="Quitar">✕</button>';
-      row.querySelector('.pz-emoji').addEventListener('input', e=>{ p.emoji=e.target.value||'🎁'; saveCfg(); });
-      row.querySelector('.pz-w').addEventListener('input', e=>{ p.weight=Math.max(0,+e.target.value||0); saveCfg(); updateOdds(); });
-      row.querySelector('.pz-s').addEventListener('input', e=>{ p.stockMax=Math.max(0,parseInt(e.target.value,10)||0); if(p.stockMax>0 && p.stockLeft===0) p.stockLeft=p.stockMax; if(p.stockMax===0) p.stockLeft=0; saveCfg(); updateOdds(); });
-      row.querySelector('.pz-del').addEventListener('click', ()=>{ if(confirm('¿Quitar "'+p.name+'" de los premios?')){ cfg.prizes=cfg.prizes.filter(x=>x.id!==p.id); saveCfg(); renderPrizes(); } });
-      box.appendChild(row);
-    });
-    $('#pz-count').textContent=cfg.prizes.length+' premio(s)';
-    $('#np-label').value=cfg.noPrizeLabel; $('#np-weight').value=cfg.noPrizeWeight;
-    updateOdds();
-  }
-  $('#np-label').addEventListener('input', e=>{ cfg.noPrizeLabel=e.target.value; saveCfg(); });
-  $('#np-weight').addEventListener('input', e=>{ cfg.noPrizeWeight=Math.max(0,+e.target.value||0); saveCfg(); updateOdds(); });
-  function updateOdds(){
-    const segs=buildSegs(), tot=totW(segs);
-    cfg.prizes.forEach(p=>{ const el=document.querySelector('[data-odds="'+p.id+'"]'); if(!el) return;
-      const active=(p.stockMax===0||p.stockLeft>0)&&(+p.weight||0)>0;
-      if(!tot||!active){ el.textContent = (p.stockMax>0&&p.stockLeft<=0)?'agotado':'0%'; el.style.color = active?'var(--gold-dark)':'var(--danger)'; return; }
-      el.style.color='var(--gold-dark)'; el.textContent=((p.weight/tot)*100).toFixed(1)+'%';
-      if(p.stockMax>0) el.textContent+=' ('+p.stockLeft+')';
-    });
-    const prizeW=segs.filter(s=>s.type==='prize').reduce((a,s)=>a+s.weight,0);
-    const pct = tot? (prizeW/tot*100) : 0;
-    $('#odds-win').textContent = pct.toFixed(1)+'%';
-    const np = tot? ((cfg.noPrizeWeight/tot)*100):0;
-    $('#odds-detail').textContent = activePrizes().length+' premio(s) activos · "sin premio" '+np.toFixed(1)+'%';
-  }
+  $('#gear').onclick=()=>$('#menu-pop').classList.add('on');
+  $('#menu-cancel').onclick=()=>$('#menu-pop').classList.remove('on');
+  $('#menu-pop').onclick=e=>{ if(e.target.id==='menu-pop') $('#menu-pop').classList.remove('on'); };
+  $('#go-caja').onclick=()=>{ $('#menu-pop').classList.remove('on'); openCajaGate(); };
+  $('#go-admin').onclick=()=>{ $('#menu-pop').classList.remove('on'); openAdminGate(); };
 
-  /* ajustes */
-  function fillSettings(){
-    $('#set-title').value=cfg.title; $('#set-sub').value=cfg.sub;
-    $('#set-code').checked=!!cfg.requireCode; $('#set-reset').checked=!!cfg.resetDaily; $('#set-pin').value=cfg.pin;
-    $$('#mech-opts input').forEach(r=>{ r.checked=(r.value===cfg.mechanic); });
-    $$('#mech-opts label').forEach(l=> l.classList.toggle('sel', l.dataset.v===cfg.mechanic));
-  }
-  $('#set-title').addEventListener('input', e=>{ cfg.title=e.target.value; saveCfg(); });
-  $('#set-sub').addEventListener('input', e=>{ cfg.sub=e.target.value; saveCfg(); });
-  $('#set-code').addEventListener('change', e=>{ cfg.requireCode=e.target.checked; saveCfg(); });
-  $('#set-reset').addEventListener('change', e=>{ cfg.resetDaily=e.target.checked; saveCfg(); });
-  $('#set-pin').addEventListener('input', e=>{ cfg.pin=e.target.value||'1234'; saveCfg(); });
-  $$('#mech-opts input').forEach(r=> r.addEventListener('change', ()=>{ cfg.mechanic=r.value; saveCfg();
-    $$('#mech-opts label').forEach(l=> l.classList.toggle('sel', l.dataset.v===cfg.mechanic)); }));
+  let cajaPin=null;
+  function openCajaGate(){ try{ cajaPin=localStorage.getItem('mozza_tombola_cajapin_ok'); }catch(e){} if(cajaPin){ openCaja(); return; } $('#caja-gate').classList.add('on'); $('#caja-pin').value=''; $('#caja-pin-err').textContent=''; setTimeout(()=>$('#caja-pin').focus(),80); }
+  $('#caja-cancel').onclick=()=>$('#caja-gate').classList.remove('on');
+  $('#caja-pin-btn').onclick=async function(){ const v=$('#caja-pin').value.trim(); if(!v) return; this.disabled=true; $('#caja-pin-err').textContent=''; try{ const ok=await STORE.cajaPinOk(v); if(!ok){ $('#caja-pin-err').textContent='PIN incorrecto'; } else { cajaPin=v; try{ localStorage.setItem('mozza_tombola_cajapin_ok',v); }catch(e){} $('#caja-gate').classList.remove('on'); openCaja(); } }catch(e){ $('#caja-pin-err').textContent=errMsg(e); } this.disabled=false; };
+  $('#caja-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#caja-pin-btn').click(); });
+  $('#caja-salir').onclick=()=>{ if(confirm('¿Cerrar la caja en este equipo?')){ cajaPin=null; try{ localStorage.removeItem('mozza_tombola_cajapin_ok'); }catch(e){} $('#caja').classList.remove('on'); } };
+  function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; }
+  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(r.codigo); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
+  function normMZ(s){ s=String(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{4}$/.test(s)) s='MZ8-'+s; return s; }
+  $('#rd-find').onclick=doFind;
+  $('#rd-code').addEventListener('keydown',e=>{ if(e.key==='Enter') doFind(); });
+  async function doFind(){ const code=normMZ($('#rd-code').value),box=$('#rd-result'); if(!code){ box.innerHTML=''; return; } try{ const g=await STORE.canjeConsultar(cajaPin,code); if(g.error){ if(g.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); return; } box.innerHTML='<div class="odds-box" style="background:rgba(165,72,47,.1)"><div class="ob-t" style="color:var(--danger)">❌ '+mapErr(g.error)+'</div></div>'; return; } let h='<div class="odds-box"><div style="font-size:2.6rem;text-align:center">'+esc(g.emoji||'🎁')+'</div><div style="text-align:center;font-family:var(--display);font-size:1.3rem;color:var(--gold-dark)">'+esc(g.premio)+'</div><div class="ob-l" style="text-align:center;margin-top:4px">Código <b>'+esc(g.codigo)+'</b> · '+esc(fechaHora(g.ganado_en))+'</div>'; if(g.entregado){ h+='<div style="text-align:center;margin-top:12px;color:var(--danger);font-family:var(--display)">⚠ YA entregado'+(g.entregado_en?(' el '+esc(fechaHora(g.entregado_en))):'')+'</div>'; } else { h+='<div style="text-align:center;margin-top:14px"><button class="btn-share" id="rd-mark" style="padding:12px 20px;border-radius:12px">✅ Marcar como entregado</button></div>'; } h+='</div>'; box.innerHTML=h; if($('#rd-mark')) $('#rd-mark').onclick=async()=>{ try{ const m=await STORE.canjeMarcar(cajaPin,code); if(m.error){ toast(mapErr(m.error),true); } else { toast('Entregado ✅'); doFind(); } }catch(e){ toast(errMsg(e),true); } }; }catch(e){ box.innerHTML='<div class="empty">'+esc(errMsg(e))+'</div>'; } }
 
-  /* ganadores */
-  function sameDay(ts,dStr){ const d=new Date(ts); return (d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())===dStr; }
-  function renderWinners(){
-    const stat=$('#win-stat');
-    const today=todayStr(); const todayN=winners.filter(w=> sameDay(w.ts,today)).length;
-    const entregados=winners.filter(w=>w.redeemed).length; const pend=winners.length-entregados;
-    stat.innerHTML='<div class="ws"><div class="n">'+winners.length+'</div><div class="l">Premios ganados</div></div>'+
-      '<div class="ws"><div class="n">'+todayN+'</div><div class="l">Hoy</div></div>'+
-      '<div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div>'+
-      '<div class="ws"><div class="n">'+pend+'</div><div class="l">Pendientes</div></div>';
-    const tb=$('#win-table');
-    if(!winners.length){ tb.innerHTML='<div class="empty">Aún no hay ganadores registrados.</div>'; return; }
-    let rows=winners.slice(0,300).map(w=> '<tr><td class="code">'+esc(w.code)+'</td><td>'+esc(w.emoji||'')+' '+esc(w.prize)+'</td><td>'+esc(fechaHora(w.ts))+'</td><td>'+(w.redeemed?'<span style="color:var(--f5)">✅ Entregado</span>':'<span style="color:var(--text-soft)">⏳ Pendiente</span>')+'</td></tr>').join('');
-    tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  }
-  /* ───── canjear ───── */
-  function normCode(s){ s=(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{4}$/.test(s)) s='MZ8-'+s; return s; }
-  function renderRedeem(){ $('#rd-code').value=''; $('#rd-result').innerHTML=''; setTimeout(()=>$('#rd-code').focus(),80); }
-  function doFind(){
-    const code=normCode($('#rd-code').value); const box=$('#rd-result');
-    if(!code){ box.innerHTML=''; return; }
-    const w=winners.find(x=> (x.code||'').toUpperCase()===code);
-    if(!w){ box.innerHTML='<div class="odds-box" style="background:rgba(165,72,47,.1); border-color:rgba(165,72,47,.35)"><div class="ob-t" style="color:var(--danger)">❌ Código no encontrado</div><div class="ob-l">Revisa que esté bien escrito. Los códigos son tipo <b>MZ8-ABCD</b>.</div></div>'; return; }
-    let h='<div class="odds-box"><div style="font-size:3rem; text-align:center; line-height:1">'+esc(w.emoji||'🎁')+'</div>';
-    h+='<div style="text-align:center; font-family:var(--display); font-size:1.4rem; color:var(--gold-dark); margin-top:4px">'+esc(w.prize)+'</div>';
-    h+='<div class="ob-l" style="text-align:center; margin-top:4px">Código <b>'+esc(w.code)+'</b> · ganado el '+esc(fechaHora(w.ts))+'</div>';
-    if(w.redeemed){ h+='<div style="text-align:center; margin-top:14px; color:var(--danger); font-family:var(--display); font-size:1.05rem">⚠ Este premio YA fue entregado'+(w.redeemedAt?(' el '+esc(fechaHora(w.redeemedAt))):'')+'</div>'; }
-    else { h+='<div style="text-align:center; margin-top:16px"><button id="rd-mark" class="btn-big" style="background:linear-gradient(135deg,var(--f5),#3b7d48)">✅ Marcar como entregado</button></div>'; }
-    h+='</div>'; box.innerHTML=h;
-    const mk=$('#rd-mark'); if(mk) mk.addEventListener('click', ()=>{ w.redeemed=true; w.redeemedAt=Date.now(); saveWinners(); toast('Premio entregado ✅'); doFind(); });
-  }
-  $('#rd-find').addEventListener('click', doFind);
-  $('#rd-code').addEventListener('keydown', e=>{ if(e.key==='Enter') doFind(); });
-  $('#win-export').addEventListener('click', ()=>{
-    if(!winners.length){ toast('No hay ganadores'); return; }
-    let csv='Codigo,Premio,Fecha,Estado\n'+winners.map(w=>'"'+w.code+'","'+String(w.prize).replace(/"/g,'""')+'","'+fechaHora(w.ts)+'","'+(w.redeemed?'Entregado':'Pendiente')+'"').join('\n');
-    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  });
-  $('#win-clear').addEventListener('click', ()=>{ if(confirm('¿Borrar TODO el registro de ganadores? No se puede deshacer.')){ winners=[]; saveWinners(); renderWinners(); toast('Registro limpiado'); } });
+  function openAdminGate(){ if(STORE.isAdmin()){ openAdmin(); return; } $('#admin-gate').classList.add('on'); $('#adm-err').textContent=''; const cloud=(STORE===CloudStore); $('#login-cloud').style.display=cloud?'block':'none'; $('#login-demo').style.display=cloud?'none':'block'; }
+  $('#adm-cancel').onclick=()=>$('#admin-gate').classList.remove('on');
+  $('#adm-login-btn').onclick=async function(){ const e=$('#adm-email').value.trim(),p=$('#adm-pass').value; if(!e||!p) return; this.disabled=true; $('#adm-err').textContent=''; try{ await STORE.login(e,p); $('#admin-gate').classList.remove('on'); openAdmin(); }catch(err){ $('#adm-err').textContent=errMsg(err); } this.disabled=false; };
+  $('#adm-pin-btn').onclick=async function(){ const p=$('#adm-pin').value; try{ await STORE.login('',p); $('#admin-gate').classList.remove('on'); openAdmin(); }catch(err){ $('#adm-err').textContent='PIN incorrecto'; } };
+  $('#adm-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#adm-login-btn').click(); });
+  $('#adm-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#adm-pin-btn').click(); });
+  $('#adm-play').onclick=()=>{ $('#admin').classList.remove('on'); loadConfig().then(()=>resetTicket()); };
 
-  /* ───── init ───── */
-  maybeReset(); applyBranding(); goHome();
+  let aPremios=[],aCfg={};
+  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); }catch(e){ toast(errMsg(e),true); } }
+  $$('.adm-tab').forEach(t=>t.onclick=()=>{ $$('.adm-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); $$('.adm-pane').forEach(p=>p.classList.remove('on')); $('#pane-'+t.dataset.pane).classList.add('on'); if(t.dataset.pane==='ganadores') renderWinners(); });
+
+  function buildCatFilter(){ const sel=$('#pz-cat'); if(sel.dataset.done) return; [...new Set(MENU.map(i=>i.cat))].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }); sel.dataset.done='1'; }
+  function renderCatalog(){ const q=($('#pz-search').value||'').toLowerCase().trim(),cf=$('#pz-cat').value,list=$('#pz-catlist'); list.innerHTML=''; let items=MENU.filter(i=>{ if(cf&&i.cat!==cf) return false; if(q&&!(i.name+' '+i.cat).toLowerCase().includes(q)) return false; return true; }); if(!items.length){ list.innerHTML='<div class="empty">Sin resultados.</div>'; return; } const groups={}; items.forEach(i=>{ (groups[i.cat]=groups[i.cat]||[]).push(i); }); Object.keys(groups).forEach(cat=>{ const g=document.createElement('div'); g.className='cat-g'; g.textContent=cat; list.appendChild(g); groups[cat].forEach(i=>{ const row=document.createElement('div'); row.className='cit'; row.innerHTML='<span>'+esc(i.name)+'</span>'; const b=document.createElement('button'); b.className='add'; b.textContent='+'; b.onclick=()=>addPrize(i); row.appendChild(b); list.appendChild(row); }); }); }
+  $('#pz-search').addEventListener('input',renderCatalog); $('#pz-cat').addEventListener('change',renderCatalog);
+  async function addPrize(i){ if(aPremios.some(p=>p.nombre===i.name)){ toast('Ya está en premios'); return; } try{ const d=await STORE.premioUpsert({nombre:i.name,emoji:EMOJIS[aPremios.length%EMOJIS.length],peso:10,stock_max:0}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast(i.name+' agregado'); }catch(e){ toast(errMsg(e),true); } }
+
+  function queueUpsert(p){ clearTimeout(p._t); p._t=setTimeout(async()=>{ try{ const d=await STORE.premioUpsert({id:p.id,emoji:p.emoji,peso:p.peso,stock_max:p.stock_max}); aCfg=d.config; aPremios=d.premios||[]; updateOdds(); }catch(e){ toast(errMsg(e),true); } },500); }
+  function renderPrizes(){ const box=$('#pz-list'); box.innerHTML=''; if(!aPremios.length) box.innerHTML='<div class="empty">Sin premios. Agrégalos arriba con +.</div>'; aPremios.forEach(p=>{ const row=document.createElement('div'); row.className='pz'; row.innerHTML='<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2"><div class="pz-name" title="'+esc(p.nombre)+'">'+esc(p.nombre)+'</div><input class="pz-w" type="number" min="0" value="'+p.peso+'"><input class="pz-s" type="number" min="0" value="'+p.stock_max+'"><div class="pz-odds" data-id="'+p.id+'">—</div><button class="pz-del">✕</button>'; row.querySelector('.pz-emoji').oninput=e=>{ p.emoji=e.target.value||'🎁'; queueUpsert(p); }; row.querySelector('.pz-w').oninput=e=>{ p.peso=Math.max(0,+e.target.value||0); updateOdds(); queueUpsert(p); }; row.querySelector('.pz-s').oninput=e=>{ p.stock_max=Math.max(0,parseInt(e.target.value,10)||0); queueUpsert(p); }; row.querySelector('.pz-del').onclick=async()=>{ if(confirm('¿Quitar "'+p.nombre+'"?')){ try{ const d=await STORE.premioDel(p.id); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); }catch(e){ toast(errMsg(e),true); } } }; box.appendChild(row); }); $('#pz-count').textContent=aPremios.length+' premio(s)'; $('#np-label').value=aCfg.no_premio_label||''; $('#np-weight').value=aCfg.no_premio_peso||0; updateOdds(); }
+  $('#np-label').addEventListener('input',e=>{ aCfg.no_premio_label=e.target.value; queueCfg(); });
+  $('#np-weight').addEventListener('input',e=>{ aCfg.no_premio_peso=Math.max(0,+e.target.value||0); updateOdds(); queueCfg(); });
+  function updateOdds(){ const active=aPremios.filter(p=>(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0); const prizeW=active.reduce((a,p)=>a+(+p.peso||0),0); const tot=prizeW+Math.max(0,+aCfg.no_premio_peso||0); aPremios.forEach(p=>{ const el=document.querySelector('.pz-odds[data-id="'+p.id+'"]'); if(!el) return; const act=(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0; if(!tot||!act){ el.textContent=(p.stock_max>0&&p.stock_left<=0)?'agotado':'0%'; el.style.color='var(--danger)'; return; } el.style.color='var(--gold-dark)'; el.textContent=((p.peso/tot)*100).toFixed(1)+'%'+(p.stock_max>0?(' ('+p.stock_left+')'):''); }); $('#odds-win').textContent=(tot?(prizeW/tot*100):0).toFixed(1)+'%'; $('#odds-detail').textContent=active.length+' premio(s) activos · "sin premio" '+(tot?((aCfg.no_premio_peso/tot)*100):0).toFixed(1)+'%'; }
+  let cfgT=null; function queueCfg(){ clearTimeout(cfgT); cfgT=setTimeout(saveSettings,700); }
+
+  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); }
+  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
+  $('#set-save').onclick=saveSettings;
+  $$('#mech-opts input').forEach(r=>r.addEventListener('change',()=>{ $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===r.value)); queueCfg(); }));
+  $$('#modo-opts input').forEach(r=>r.addEventListener('change',()=>{ setMode(r.value); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); toast('Modo: '+(MODE==='nube'?'Nube':'Demo')+'. Vuelve a entrar al panel.'); STORE.logout&&STORE.logout(); $('#admin').classList.remove('on'); }));
+
+  let winCache=[];
+  async function renderWinners(){ let w=[]; try{ w=await STORE.ganadores()||[]; }catch(e){ toast(errMsg(e),true); } const entregados=w.filter(x=>x.entregado).length,today=new Date().toDateString(),hoy=w.filter(x=>new Date(x.ganado_en).toDateString()===today).length; $('#win-stat').innerHTML='<div class="ws"><div class="n">'+w.length+'</div><div class="l">Ganados</div></div><div class="ws"><div class="n">'+hoy+'</div><div class="l">Hoy</div></div><div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div><div class="ws"><div class="n">'+(w.length-entregados)+'</div><div class="l">Pendientes</div></div>'; const tb=$('#win-table'); if(!w.length){ tb.innerHTML='<div class="empty">Sin ganadores aún.</div>'; winCache=[]; return; } winCache=w; tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>'+w.slice(0,300).map(x=>'<tr><td class="code">'+esc(x.codigo)+'</td><td>'+esc(x.emoji||'')+' '+esc(x.premio_nombre)+'</td><td>'+esc(fechaHora(x.ganado_en))+'</td><td>'+(x.entregado?'<span style="color:var(--f5)">✅</span>':'<span style="color:var(--text-soft)">⏳</span>')+'</td></tr>').join('')+'</tbody></table>'; }
+  $('#win-reload').onclick=renderWinners;
+  $('#win-export').onclick=()=>{ if(!winCache.length){ toast('Sin datos'); return; } const csv='Codigo,Premio,Fecha,Estado\n'+winCache.map(w=>'"'+w.codigo+'","'+String(w.premio_nombre).replace(/"/g,'""')+'","'+fechaHora(w.ganado_en)+'","'+(w.entregado?'Entregado':'Pendiente')+'"').join('\n'); const b=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+
+  (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
 })();
 </script>
 </body>
