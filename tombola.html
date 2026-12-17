@@ -137,13 +137,14 @@
   .cit:hover{background:var(--bg2)}
   .cit .add{background:var(--gold-dark); color:#f3ecd9; border-radius:7px; width:30px; height:30px; font-size:1.1rem}
   .pz-head{font-family:var(--display); color:var(--gold-dark); font-size:1rem; margin:4px 0 8px; display:flex; justify-content:space-between; align-items:baseline}
-  .pz{display:grid; grid-template-columns:48px 1fr 66px 66px 60px 34px; gap:7px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
+  .pz{display:grid; grid-template-columns:44px 1fr 96px 52px 52px 50px 28px; gap:6px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
   .pz input{padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:.85rem; text-align:center; width:100%}
   .pz .pz-name{text-align:left; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pz .pz-emoji{font-size:1.3rem; text-align:center}
   .pz .pz-odds{font-size:.74rem; color:var(--gold-dark); text-align:center}
   .pz .pz-del{background:transparent; color:var(--danger); font-size:1rem}
-  .pz-col-h{display:grid; grid-template-columns:48px 1fr 66px 66px 60px 34px; gap:7px; font-size:.62rem; text-transform:uppercase; color:var(--text-soft); padding-bottom:4px}
+  .pz select.pz-t{padding:6px 2px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:.76rem; width:100%}
+  .pz-col-h{display:grid; grid-template-columns:44px 1fr 96px 52px 52px 50px 28px; gap:6px; font-size:.58rem; text-transform:uppercase; color:var(--text-soft); padding-bottom:4px}
   .pz-col-h span{text-align:center}
   .pz-col-h span:nth-child(2){text-align:left}
   .noprize{margin-top:14px; padding:12px; background:var(--bg); border-radius:12px; border:1px solid var(--line)}
@@ -195,7 +196,7 @@
   .toast{position:fixed; bottom:70px; left:50%; transform:translateX(-50%); background:var(--gold-dark); color:#f3ecd9; padding:11px 20px; border-radius:30px; font-size:.9rem; z-index:130; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center}
   .toast.show{opacity:1}
   .toast.err{background:var(--danger)}
-  @media(max-width:520px){ .pz,.pz-col-h{grid-template-columns:40px 1fr 54px 54px 48px 28px; gap:5px} .aniv .num8{font-size:3.4rem} .grid2{grid-template-columns:1fr} }
+  @media(max-width:520px){ .pz,.pz-col-h{grid-template-columns:36px 1fr 80px 44px 44px 44px 24px; gap:4px} .aniv .num8{font-size:3.4rem} .grid2{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -273,6 +274,10 @@
         <input id="emit-monto" type="number" min="0" placeholder="Monto consumido $">
         <input id="emit-jug" type="number" min="1" placeholder="o # jugadas">
       </div>
+      <div class="row" style="margin-top:8px">
+        <select id="emit-nivel" style="flex:1;min-width:120px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"></select>
+        <select id="emit-forzado" style="flex:1;min-width:120px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><option value="">Sin premio dirigido</option></select>
+      </div>
       <div class="adm-actions"><button class="primary" id="emit-btn">Emitir código</button></div>
       <div class="emit-out" id="emit-out">
         <div style="font-size:.8rem; color:var(--text-soft)">Código de jugadas</div>
@@ -320,14 +325,15 @@
       <div class="pz-head"><span>Agregar premio del menú</span></div>
       <div class="adm-search"><input id="pz-search" type="search" placeholder="Buscar producto…"><select id="pz-cat"><option value="">Todas</option></select></div>
       <div class="cat-list" id="pz-catlist"></div>
+      <div class="adm-actions" style="margin:-6px 0 14px"><button id="pz-custom">➕ Premio personalizado (fuera del menú)</button></div>
       <div class="pz-head"><span>Premios</span><span id="pz-count" style="font-size:.8rem; color:var(--text-soft)"></span></div>
-      <div class="pz-col-h"><span>Emoji</span><span>Premio</span><span>Peso</span><span>Stock</span><span>Prob.</span><span></span></div>
+      <div class="pz-col-h"><span>Emoji</span><span>Premio</span><span>Tamaño</span><span>Peso</span><span>Stock</span><span>Estado</span><span></span></div>
       <div id="pz-list"></div>
       <div class="noprize">
         <div style="font-family:var(--display); color:var(--gold-dark); font-size:.86rem">🍀 Sin premio (sigue participando)</div>
         <div class="np-row"><input id="np-label" type="text" placeholder="Texto"><input id="np-weight" type="number" min="0" placeholder="Peso"></div>
       </div>
-      <div class="odds-box"><div class="ob-t">Probabilidad de ganar ALGÚN premio</div><div class="ob-big" id="odds-win">—</div><div class="ob-l" id="odds-detail"></div></div>
+      <div class="odds-box"><div class="ob-t">Probabilidad de ganar — nivel <select id="odds-nivel" style="padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--white)"><option value="normal">Normal</option><option value="vip">VIP</option><option value="premium">Premium</option></select></div><div class="ob-big" id="odds-win">—</div><div class="ob-l" id="odds-detail"></div></div>
     </div>
     <div class="adm-pane" id="pane-ajustes">
       <div class="fld"><label>Título</label><input id="set-title" type="text"></div>
@@ -344,6 +350,13 @@
       <div class="fld"><label class="toggle"><input id="set-code" type="checkbox"> Generar código de canje al ganar</label></div>
       <div class="fld"><label class="toggle"><input id="set-reset" type="checkbox"> Reiniciar existencias cada día</label></div>
       <div class="adm-actions"><button class="primary" id="set-save">Guardar ajustes</button></div>
+      <div class="fld"><label>Niveles de premio (pesos por tamaño)</label>
+        <table class="wins"><thead><tr><th>Nivel</th><th>🔴 Grande</th><th>🟡 Mediano</th><th>🟢 Chico</th><th>Sin premio</th></tr></thead><tbody id="niv-body"></tbody></table>
+        <div style="font-size:.76rem;color:var(--text-soft);margin-top:6px">Pesos relativos. El cajero elige el nivel al dar el código; el cliente no lo ve.</div>
+      </div>
+      <div class="fld"><label class="toggle"><input id="set-decay" type="checkbox"> Primera jugada más fuerte (las siguientes bajan)</label>
+        <div style="margin-top:6px; font-size:.8rem; color:var(--text-soft)">Cada jugada extra multiplica grandes y medianos por <input id="set-decayf" type="number" step="0.1" min="0" max="1" style="width:64px;padding:5px;border:1px solid var(--line);border-radius:7px;text-align:center"> (ej. 0.5 = a la mitad).</div>
+      </div>
       <div class="fld" style="margin-top:22px; border-top:1px solid var(--line); padding-top:16px">
         <label>Modo de datos</label>
         <div class="mech-opts" id="modo-opts">
@@ -398,7 +411,7 @@
     async premioUpsert(p){ return await DON.rpc('tomb_premio_upsert',{p},true); },
     async premioDel(id){ return await DON.rpc('tomb_premio_del',{p_id:id},true); },
     async cajaPinOk(pin){ return await DON.rpc('don_caja_pin_ok',{p_pin:pin}); },
-    async emitir(pin,monto,jug){ return await DON.rpc('tomb_emitir',{p_pin:pin,p_monto:(monto==null?null:+monto),p_jugadas:(jug==null?null:+jug)}); },
+    async emitir(pin,monto,jug,nivel,forzado){ return await DON.rpc('tomb_emitir',{p_pin:pin,p_monto:(monto==null?null:+monto),p_jugadas:(jug==null?null:+jug),p_nivel:nivel||'normal',p_forzado:forzado||null}); },
     async ticketGet(code){ return await DON.rpc('tomb_ticket_get',{p_codigo:code}); },
     async jugar(code){ return await DON.rpc('tomb_jugar',{p_codigo:code}); },
     async canjeConsultar(pin,code){ return await DON.rpc('tomb_canje_consultar',{p_pin:pin,p_codigo:code}); },
@@ -412,7 +425,7 @@
   const D_CFG='mozza_tombola_cfg',D_PRE='mozza_tombola_premios',D_TKT='mozza_tombola_tickets',D_WIN='mozza_tombola_winners',D_PIN='mozza_tombola_cajapin',D_ADM='mozza_tombola_admpin';
   function dLoad(k,def){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):def; }catch(e){ return def; } }
   function dSave(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-  function dCfg(){ return Object.assign({titulo:'¡Mozzafiato cumple 8 años!',subtitulo:'Gira, gana y celebra con nosotros',mecanica:'ambas',require_code:true,reset_diario:true,regla_monto:100,regla_tope:0,no_premio_peso:35,no_premio_label:'¡Sigue participando!',last_reset:''},dLoad(D_CFG,{})); }
+  function dCfg(){ return Object.assign({titulo:'¡Mozzafiato cumple 8 años!',subtitulo:'Gira, gana y celebra con nosotros',mecanica:'ambas',require_code:true,reset_diario:true,regla_monto:100,regla_tope:0,no_premio_peso:35,no_premio_label:'¡Sigue participando!',last_reset:'',decay_on:true,decay:0.5,niveles:{normal:{label:'Normal',pesos:{grande:5,mediano:20,chico:50,none:25}},vip:{label:'VIP',pesos:{grande:25,mediano:40,chico:25,none:10}},premium:{label:'Premium',pesos:{grande:55,mediano:30,chico:15,none:0}}}},dLoad(D_CFG,{})); }
   function dCode(pfx){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return pfx+'-'+s; }
   function dReset(){ const c=dCfg(); const today=new Date().toDateString(); if(c.reset_diario&&c.last_reset!==today){ const pr=dLoad(D_PRE,[]); pr.forEach(p=>{ if(p.stock_max>0) p.stock_left=p.stock_max; }); dSave(D_PRE,pr); c.last_reset=today; dSave(D_CFG,c); } }
   const DemoStore={
@@ -420,12 +433,27 @@
     async adminGet(){ dReset(); const w=dLoad(D_WIN,[]); return {config:dCfg(),premios:dLoad(D_PRE,[]),stats:{ganados:w.length,entregados:w.filter(x=>x.entregado).length,hoy:w.filter(x=>new Date(x.ganado_en).toDateString()===new Date().toDateString()).length,tickets:dLoad(D_TKT,[]).length}}; },
     async ganadores(){ return dLoad(D_WIN,[]); },
     async configSet(p){ const c=dCfg(); Object.keys(p).forEach(k=>{ if(p[k]!==undefined&&p[k]!==null) c[k]=p[k]; }); dSave(D_CFG,c); return await this.adminGet(); },
-    async premioUpsert(p){ const pr=dLoad(D_PRE,[]); if(p.id){ const i=pr.findIndex(x=>x.id===p.id); if(i>=0){ const cur=pr[i]; Object.keys(p).forEach(k=>{ if(p[k]!==undefined) cur[k]=p[k]; }); if(p.stock_max!==undefined){ if(p.stock_max>0&&cur.stock_left===0) cur.stock_left=p.stock_max; if(p.stock_max===0) cur.stock_left=0; } } } else { pr.push({id:dCode('P').toLowerCase(),nombre:p.nombre,emoji:p.emoji||'🎁',peso:p.peso==null?10:p.peso,stock_max:p.stock_max||0,stock_left:p.stock_max||0,activo:true,orden:pr.length}); } dSave(D_PRE,pr); return await this.adminGet(); },
+    async premioUpsert(p){ const pr=dLoad(D_PRE,[]); if(p.id){ const i=pr.findIndex(x=>x.id===p.id); if(i>=0){ const cur=pr[i]; Object.keys(p).forEach(k=>{ if(p[k]!==undefined) cur[k]=p[k]; }); if(p.stock_max!==undefined){ if(p.stock_max>0&&cur.stock_left===0) cur.stock_left=p.stock_max; if(p.stock_max===0) cur.stock_left=0; } } } else { pr.push({id:dCode('P').toLowerCase(),nombre:p.nombre,emoji:p.emoji||'🎁',tamano:p.tamano||'mediano',peso:p.peso==null?10:p.peso,stock_max:p.stock_max||0,stock_left:p.stock_max||0,activo:true,orden:pr.length}); } dSave(D_PRE,pr); return await this.adminGet(); },
     async premioDel(id){ dSave(D_PRE,dLoad(D_PRE,[]).filter(x=>x.id!==id)); return await this.adminGet(); },
     async cajaPinOk(pin){ return pin===String(dLoad(D_PIN,'1234')); },
-    async emitir(pin,monto,jug){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const c=dCfg(); let n=0; if(jug&&+jug>0) n=+jug; else if(monto&&c.regla_monto>0) n=Math.floor(+monto/c.regla_monto); if(c.regla_tope>0&&n>c.regla_tope) n=c.regla_tope; if(n<1) return {error:'SIN_JUGADAS'}; const t={id:dCode('T'),codigo:dCode('JUG'),jugadas_total:n,jugadas_usadas:0,monto:monto?+monto:null,creado_en:Date.now()}; const ts=dLoad(D_TKT,[]); ts.push(t); dSave(D_TKT,ts); return {codigo:t.codigo,jugadas:n,monto:t.monto}; },
+    async emitir(pin,monto,jug,nivel,forzado){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const c=dCfg(); let n=0; if(jug&&+jug>0) n=+jug; else if(monto&&c.regla_monto>0) n=Math.floor(+monto/c.regla_monto); if(c.regla_tope>0&&n>c.regla_tope) n=c.regla_tope; if(n<1) return {error:'SIN_JUGADAS'}; const t={id:dCode('T'),codigo:dCode('JUG'),jugadas_total:n,jugadas_usadas:0,monto:monto?+monto:null,nivel:nivel||'normal',premio_forzado:forzado||null,creado_en:Date.now()}; const ts=dLoad(D_TKT,[]); ts.push(t); dSave(D_TKT,ts); return {codigo:t.codigo,jugadas:n,monto:t.monto,nivel:t.nivel}; },
     async ticketGet(code){ const t=dLoad(D_TKT,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; return {codigo:t.codigo,total:t.jugadas_total,usadas:t.jugadas_usadas,restantes:t.jugadas_total-t.jugadas_usadas}; },
-    async jugar(code){ dReset(); const ts=dLoad(D_TKT,[]); const t=ts.find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; if(t.jugadas_usadas>=t.jugadas_total) return {error:'SIN_JUGADAS_RESTANTES'}; const c=dCfg(); const pr=dLoad(D_PRE,[]).filter(p=>p.activo!==false&&(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)); let total=pr.reduce((a,p)=>a+(+p.peso||0),0)+Math.max(0,+c.no_premio_peso||0); t.jugadas_usadas++; dSave(D_TKT,ts); const rest=t.jugadas_total-t.jugadas_usadas; if(total<=0) return {win:false,label:c.no_premio_label,restantes:rest}; let r=Math.random()*total,acc=0,chosen=null; for(const p of pr){ acc+=(+p.peso||0); if(r<acc){ chosen=p; break; } } if(!chosen) return {win:false,label:c.no_premio_label,restantes:rest}; if(chosen.stock_max>0){ const all=dLoad(D_PRE,[]); const cp=all.find(x=>x.id===chosen.id); if(cp){ cp.stock_left=Math.max(0,cp.stock_left-1); dSave(D_PRE,all); } } const code2=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:code2,premio_nombre:chosen.nombre,emoji:chosen.emoji,ganado_en:Date.now(),entregado:false}); dSave(D_WIN,w); return {win:true,premio:chosen.nombre,emoji:chosen.emoji,codigo:code2,require_code:c.require_code,restantes:rest}; },
+    async jugar(code){ dReset(); const ts=dLoad(D_TKT,[]); const t=ts.find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; if(t.jugadas_usadas>=t.jugadas_total) return {error:'SIN_JUGADAS_RESTANTES'};
+      const c=dCfg(); const all=dLoad(D_PRE,[]); const avail=all.filter(p=>p.activo!==false&&(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0));
+      const i=t.jugadas_usadas; const rest=t.jugadas_total-(t.jugadas_usadas+1);
+      const winPrize=(pz)=>{ if(pz.stock_max>0){ pz.stock_left=Math.max(0,pz.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:pz.nombre,emoji:pz.emoji,ganado_en:Date.now(),entregado:false}); dSave(D_WIN,w); return {win:true,premio:pz.nombre,emoji:pz.emoji,codigo:cc,require_code:c.require_code,restantes:rest}; };
+      if(t.premio_forzado){ const fz=all.find(x=>x.id===t.premio_forzado); t.jugadas_usadas++; t.premio_forzado=null; dSave(D_TKT,ts); if(fz&&(fz.stock_max===0||fz.stock_left>0)) return winPrize(fz); return {win:false,label:c.no_premio_label,restantes:rest}; }
+      const nv=(c.niveles&&(c.niveles[t.nivel||'normal']||c.niveles.normal))||{pesos:{grande:5,mediano:20,chico:50,none:25}}; const pe=nv.pesos||{};
+      let wg=+pe.grande||0,wm=+pe.mediano||0,wc=+pe.chico||0,wn=+pe.none||0;
+      if(c.decay_on!==false&&i>0){ const d=Math.pow(c.decay==null?0.5:c.decay,i); wg*=d; wm*=d; }
+      const has=tm=>avail.some(p=>(p.tamano||'mediano')===tm); if(!has('grande'))wg=0; if(!has('mediano'))wm=0; if(!has('chico'))wc=0;
+      t.jugadas_usadas++; dSave(D_TKT,ts);
+      let tot=wg+wm+wc+wn; if(tot<=0) return {win:false,label:c.no_premio_label,restantes:rest};
+      let r=Math.random()*tot,cat=null; if(r<wg)cat='grande'; else if(r<wg+wm)cat='mediano'; else if(r<wg+wm+wc)cat='chico'; else cat=null;
+      if(!cat) return {win:false,label:c.no_premio_label,restantes:rest};
+      const pool=avail.filter(p=>(p.tamano||'mediano')===cat); let tt=pool.reduce((a,p)=>a+(+p.peso||0),0); if(tt<=0) return {win:false,label:c.no_premio_label,restantes:rest};
+      r=Math.random()*tt; let acc=0,chosen=null; for(const p of pool){ acc+=(+p.peso||0); if(r<acc){ chosen=p; break; } } if(!chosen) chosen=pool[pool.length-1];
+      return winPrize(chosen); },
     async canjeConsultar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const g=dLoad(D_WIN,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; return {codigo:g.codigo,premio:g.premio_nombre,emoji:g.emoji,ganado_en:g.ganado_en,entregado:g.entregado,entregado_en:g.entregado_en}; },
     async canjeMarcar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; if(g.entregado) return {error:'YA_CANJEADO',entregado_en:g.entregado_en}; g.entregado=true; g.entregado_en=Date.now(); dSave(D_WIN,w); return {ok:true}; },
     async marcarCompartido(code){ const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(g){ g.compartido=true; dSave(D_WIN,w); } return {ok:true}; },
@@ -572,8 +600,8 @@
   $('#caja-pin-btn').onclick=async function(){ const v=$('#caja-pin').value.trim(); if(!v) return; this.disabled=true; $('#caja-pin-err').textContent=''; try{ const ok=await STORE.cajaPinOk(v); if(!ok){ $('#caja-pin-err').textContent='PIN incorrecto'; } else { cajaPin=v; try{ localStorage.setItem('mozza_tombola_cajapin_ok',v); }catch(e){} $('#caja-gate').classList.remove('on'); openCaja(); } }catch(e){ $('#caja-pin-err').textContent=errMsg(e); } this.disabled=false; };
   $('#caja-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#caja-pin-btn').click(); });
   $('#caja-salir').onclick=()=>{ if(confirm('¿Cerrar la caja en este equipo?')){ cajaPin=null; try{ localStorage.removeItem('mozza_tombola_cajapin_ok'); }catch(e){} $('#caja').classList.remove('on'); } };
-  function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; }
-  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(r.codigo); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
+  async function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
+  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(r.codigo); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
   function normMZ(s){ s=String(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{4}$/.test(s)) s='MZ8-'+s; return s; }
   $('#rd-find').onclick=doFind;
   $('#rd-code').addEventListener('keydown',e=>{ if(e.key==='Enter') doFind(); });
@@ -588,7 +616,8 @@
   $('#adm-play').onclick=()=>{ $('#admin').classList.remove('on'); loadConfig().then(()=>resetTicket()); };
 
   let aPremios=[],aCfg={};
-  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); }catch(e){ toast(errMsg(e),true); } }
+  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); const onv=$('#odds-nivel'); if(onv) onv.onchange=updateOdds; const pc=$('#pz-custom'); if(pc) pc.onclick=addPrizeCustom; }catch(e){ toast(errMsg(e),true); } }
+  async function addPrizeCustom(){ const nombre=prompt('Nombre del premio (fuera del menú):'); if(!nombre||!nombre.trim()) return; const emoji=(prompt('Emoji (opcional):','🎁')||'🎁').trim()||'🎁'; try{ const d=await STORE.premioUpsert({nombre:nombre.trim(),emoji:emoji,peso:10,stock_max:0,tamano:'mediano'}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast('Premio agregado'); }catch(e){ toast(errMsg(e),true); } }
   $$('.adm-tab').forEach(t=>t.onclick=()=>{ $$('.adm-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); $$('.adm-pane').forEach(p=>p.classList.remove('on')); $('#pane-'+t.dataset.pane).classList.add('on'); if(t.dataset.pane==='ganadores') renderWinners(); });
 
   function buildCatFilter(){ const sel=$('#pz-cat'); if(sel.dataset.done) return; [...new Set(MENU.map(i=>i.cat))].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }); sel.dataset.done='1'; }
@@ -596,15 +625,29 @@
   $('#pz-search').addEventListener('input',renderCatalog); $('#pz-cat').addEventListener('change',renderCatalog);
   async function addPrize(i){ if(aPremios.some(p=>p.nombre===i.name)){ toast('Ya está en premios'); return; } try{ const d=await STORE.premioUpsert({nombre:i.name,emoji:EMOJIS[aPremios.length%EMOJIS.length],peso:10,stock_max:0}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast(i.name+' agregado'); }catch(e){ toast(errMsg(e),true); } }
 
-  function queueUpsert(p){ clearTimeout(p._t); p._t=setTimeout(async()=>{ try{ const d=await STORE.premioUpsert({id:p.id,emoji:p.emoji,peso:p.peso,stock_max:p.stock_max}); aCfg=d.config; aPremios=d.premios||[]; updateOdds(); }catch(e){ toast(errMsg(e),true); } },500); }
-  function renderPrizes(){ const box=$('#pz-list'); box.innerHTML=''; if(!aPremios.length) box.innerHTML='<div class="empty">Sin premios. Agrégalos arriba con +.</div>'; aPremios.forEach(p=>{ const row=document.createElement('div'); row.className='pz'; row.innerHTML='<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2"><div class="pz-name" title="'+esc(p.nombre)+'">'+esc(p.nombre)+'</div><input class="pz-w" type="number" min="0" value="'+p.peso+'"><input class="pz-s" type="number" min="0" value="'+p.stock_max+'"><div class="pz-odds" data-id="'+p.id+'">—</div><button class="pz-del">✕</button>'; row.querySelector('.pz-emoji').oninput=e=>{ p.emoji=e.target.value||'🎁'; queueUpsert(p); }; row.querySelector('.pz-w').oninput=e=>{ p.peso=Math.max(0,+e.target.value||0); updateOdds(); queueUpsert(p); }; row.querySelector('.pz-s').oninput=e=>{ p.stock_max=Math.max(0,parseInt(e.target.value,10)||0); queueUpsert(p); }; row.querySelector('.pz-del').onclick=async()=>{ if(confirm('¿Quitar "'+p.nombre+'"?')){ try{ const d=await STORE.premioDel(p.id); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); }catch(e){ toast(errMsg(e),true); } } }; box.appendChild(row); }); $('#pz-count').textContent=aPremios.length+' premio(s)'; $('#np-label').value=aCfg.no_premio_label||''; $('#np-weight').value=aCfg.no_premio_peso||0; updateOdds(); }
+  function queueUpsert(p){ clearTimeout(p._t); p._t=setTimeout(async()=>{ try{ const d=await STORE.premioUpsert({id:p.id,emoji:p.emoji,tamano:p.tamano,peso:p.peso,stock_max:p.stock_max}); aCfg=d.config; aPremios=d.premios||[]; updateOdds(); }catch(e){ toast(errMsg(e),true); } },500); }
+  function renderPrizes(){ const box=$('#pz-list'); box.innerHTML=''; if(!aPremios.length) box.innerHTML='<div class="empty">Sin premios. Agrégalos arriba con +.</div>'; aPremios.forEach(p=>{ const row=document.createElement('div'); row.className='pz'; row.innerHTML='<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2"><div class="pz-name" title="'+esc(p.nombre)+'">'+esc(p.nombre)+'</div><select class="pz-t">'+['chico','mediano','grande'].map(function(tm){return '<option value="'+tm+'"'+(((p.tamano||'mediano')===tm)?' selected':'')+'>'+({chico:'🟢',mediano:'🟡',grande:'🔴'}[tm])+' '+tm+'</option>';}).join('')+'</select><input class="pz-w" type="number" min="0" value="'+p.peso+'"><input class="pz-s" type="number" min="0" value="'+p.stock_max+'"><div class="pz-odds" data-id="'+p.id+'">—</div><button class="pz-del">✕</button>'; row.querySelector('.pz-emoji').oninput=e=>{ p.emoji=e.target.value||'🎁'; queueUpsert(p); }; row.querySelector('.pz-t').onchange=e=>{ p.tamano=e.target.value; queueUpsert(p); updateOdds(); }; row.querySelector('.pz-w').oninput=e=>{ p.peso=Math.max(0,+e.target.value||0); updateOdds(); queueUpsert(p); }; row.querySelector('.pz-s').oninput=e=>{ p.stock_max=Math.max(0,parseInt(e.target.value,10)||0); queueUpsert(p); }; row.querySelector('.pz-del').onclick=async()=>{ if(confirm('¿Quitar "'+p.nombre+'"?')){ try{ const d=await STORE.premioDel(p.id); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); }catch(e){ toast(errMsg(e),true); } } }; box.appendChild(row); }); $('#pz-count').textContent=aPremios.length+' premio(s)'; $('#np-label').value=aCfg.no_premio_label||''; $('#np-weight').value=aCfg.no_premio_peso||0; updateOdds(); }
   $('#np-label').addEventListener('input',e=>{ aCfg.no_premio_label=e.target.value; queueCfg(); });
   $('#np-weight').addEventListener('input',e=>{ aCfg.no_premio_peso=Math.max(0,+e.target.value||0); updateOdds(); queueCfg(); });
-  function updateOdds(){ const active=aPremios.filter(p=>(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0); const prizeW=active.reduce((a,p)=>a+(+p.peso||0),0); const tot=prizeW+Math.max(0,+aCfg.no_premio_peso||0); aPremios.forEach(p=>{ const el=document.querySelector('.pz-odds[data-id="'+p.id+'"]'); if(!el) return; const act=(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0; if(!tot||!act){ el.textContent=(p.stock_max>0&&p.stock_left<=0)?'agotado':'0%'; el.style.color='var(--danger)'; return; } el.style.color='var(--gold-dark)'; el.textContent=((p.peso/tot)*100).toFixed(1)+'%'+(p.stock_max>0?(' ('+p.stock_left+')'):''); }); $('#odds-win').textContent=(tot?(prizeW/tot*100):0).toFixed(1)+'%'; $('#odds-detail').textContent=active.length+' premio(s) activos · "sin premio" '+(tot?((aCfg.no_premio_peso/tot)*100):0).toFixed(1)+'%'; }
+  function nivelPesos(k){ const nv=(aCfg.niveles&&(aCfg.niveles[k]||aCfg.niveles.normal))||{pesos:{grande:5,mediano:20,chico:50,none:25}}; return nv.pesos||{}; }
+  function pct(w,t){ return (t?(w/t*100):0).toFixed(0)+'%'; }
+  function updateOdds(){
+    const sel=$('#odds-nivel'); const key=sel?sel.value:'normal'; const pe=nivelPesos(key);
+    const active=aPremios.filter(p=>(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0);
+    const has=c=>active.some(p=>(p.tamano||'mediano')===c);
+    let wg=+pe.grande||0,wm=+pe.mediano||0,wc=+pe.chico||0,wn=+pe.none||0;
+    if(!has('grande'))wg=0; if(!has('mediano'))wm=0; if(!has('chico'))wc=0;
+    const tot=wg+wm+wc+wn; const win=tot?((wg+wm+wc)/tot*100):0;
+    $('#odds-win').textContent=win.toFixed(0)+'%';
+    $('#odds-detail').textContent='Grande '+pct(wg,tot)+' · Mediano '+pct(wm,tot)+' · Chico '+pct(wc,tot)+' · Sin premio '+pct(wn,tot)+' (1ª jugada)';
+    aPremios.forEach(p=>{ const el=document.querySelector('.pz-odds[data-id="'+p.id+'"]'); if(!el) return; const act=(p.stock_max===0||p.stock_left>0)&&(+p.peso||0)>0; el.style.color=act?'var(--gold-dark)':'var(--danger)'; el.textContent=(p.stock_max>0&&p.stock_left<=0)?'agotado':(p.stock_max>0?('stock '+p.stock_left):'✓'); });
+  }
+  function renderNiveles(){ const body=$('#niv-body'); if(!body) return; body.innerHTML=''; const nv=aCfg.niveles||{normal:{label:'Normal',pesos:{grande:5,mediano:20,chico:50,none:25}},vip:{label:'VIP',pesos:{grande:25,mediano:40,chico:25,none:10}},premium:{label:'Premium',pesos:{grande:55,mediano:30,chico:15,none:0}}}; ['normal','vip','premium'].forEach(k=>{ const pe=(nv[k]&&nv[k].pesos)||{}; const tr=document.createElement('tr'); tr.innerHTML='<td style="font-family:var(--display);color:var(--gold-dark)">'+esc((nv[k]&&nv[k].label)||k)+'</td>'+['grande','mediano','chico','none'].map(cat=>'<td><input type="number" min="0" data-niv="'+k+'" data-cat="'+cat+'" value="'+(pe[cat]==null?0:pe[cat])+'" style="width:56px;padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--bg);text-align:center"></td>').join(''); body.appendChild(tr); }); body.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{ updateOdds(); queueCfg(); })); }
+  function gatherNiveles(){ const def={normal:'Normal',vip:'VIP',premium:'Premium'}; const nv=JSON.parse(JSON.stringify(aCfg.niveles||{})); ['normal','vip','premium'].forEach(k=>{ if(!nv[k])nv[k]={label:def[k],pesos:{}}; if(!nv[k].pesos)nv[k].pesos={}; }); document.querySelectorAll('#niv-body input').forEach(inp=>{ nv[inp.dataset.niv].pesos[inp.dataset.cat]=Math.max(0,+inp.value||0); }); return nv; }
   let cfgT=null; function queueCfg(){ clearTimeout(cfgT); cfgT=setTimeout(saveSettings,700); }
 
-  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); }
-  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
+  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); $('#set-decay').checked=aCfg.decay_on!==false; $('#set-decayf').value=(aCfg.decay==null?0.5:aCfg.decay); renderNiveles(); }
+  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles()}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
   $('#set-save').onclick=saveSettings;
   $$('#mech-opts input').forEach(r=>r.addEventListener('change',()=>{ $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===r.value)); queueCfg(); }));
   $$('#modo-opts input').forEach(r=>r.addEventListener('change',()=>{ setMode(r.value); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); toast('Modo: '+(MODE==='nube'?'Nube':'Demo')+'. Vuelve a entrar al panel.'); STORE.logout&&STORE.logout(); $('#admin').classList.remove('on'); }));
@@ -614,7 +657,7 @@
   $('#win-reload').onclick=renderWinners;
   $('#win-export').onclick=()=>{ if(!winCache.length){ toast('Sin datos'); return; } const csv='Codigo,Premio,Fecha,Estado\n'+winCache.map(w=>'"'+w.codigo+'","'+String(w.premio_nombre).replace(/"/g,'""')+'","'+fechaHora(w.ganado_en)+'","'+(w.entregado?'Entregado':'Pendiente')+'"').join('\n'); const b=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 
-  (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
+    (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
 })();
 </script>
 </body>
