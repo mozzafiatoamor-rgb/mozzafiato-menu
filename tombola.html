@@ -284,7 +284,11 @@
         <div class="big-code" id="emit-code">—</div>
         <div id="emit-jugtxt" style="font-family:var(--display); color:var(--gold-dark)"></div>
         <div class="qr" id="emit-qr"></div>
-        <div style="font-size:.78rem; color:var(--text-soft)">El cliente lo escribe (o escanea) en la pantalla de juego.</div>
+        <div style="font-size:.78rem; color:var(--text-soft)">El cliente lo escribe o escanea en la pantalla de juego.</div>
+        <div class="row" style="margin-top:12px">
+          <input id="emit-wa" type="tel" inputmode="numeric" placeholder="WhatsApp (10 dígitos)" style="flex:1;min-width:120px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem">
+          <button class="btn-share" id="emit-wa-btn" style="padding:11px 16px;border-radius:10px">📲 Enviar WhatsApp</button>
+        </div>
       </div>
     </div>
     <div class="caja-sec">
@@ -601,14 +605,15 @@
   $('#go-caja').onclick=()=>{ $('#menu-pop').classList.remove('on'); openCajaGate(); };
   $('#go-admin').onclick=()=>{ $('#menu-pop').classList.remove('on'); openAdminGate(); };
 
-  let cajaPin=null;
+  let cajaPin=null, lastEmit=null;
   function openCajaGate(){ try{ cajaPin=localStorage.getItem('mozza_tombola_cajapin_ok'); }catch(e){} if(cajaPin){ openCaja(); return; } $('#caja-gate').classList.add('on'); $('#caja-pin').value=''; $('#caja-pin-err').textContent=''; setTimeout(()=>$('#caja-pin').focus(),80); }
   $('#caja-cancel').onclick=()=>$('#caja-gate').classList.remove('on');
   $('#caja-pin-btn').onclick=async function(){ const v=$('#caja-pin').value.trim(); if(!v) return; this.disabled=true; $('#caja-pin-err').textContent=''; try{ const ok=await STORE.cajaPinOk(v); if(!ok){ $('#caja-pin-err').textContent='PIN incorrecto'; } else { cajaPin=v; try{ localStorage.setItem('mozza_tombola_cajapin_ok',v); }catch(e){} $('#caja-gate').classList.remove('on'); openCaja(); } }catch(e){ $('#caja-pin-err').textContent=errMsg(e); } this.disabled=false; };
   $('#caja-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#caja-pin-btn').click(); });
   $('#caja-salir').onclick=()=>{ if(confirm('¿Cerrar la caja en este equipo?')){ cajaPin=null; try{ localStorage.removeItem('mozza_tombola_cajapin_ok'); }catch(e){} $('#caja').classList.remove('on'); } };
   async function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
-  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(r.codigo); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
+  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { lastEmit={codigo:r.codigo,jugadas:r.jugadas}; $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(r.codigo); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; const wi=$('#emit-wa'); if(wi) wi.value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
+  const WA=$('#emit-wa-btn'); if(WA) WA.onclick=()=>{ if(!lastEmit){ toast('Primero emite un código',true); return; } let tel=($('#emit-wa').value||'').replace(/\D/g,''); if(tel.length<10){ toast('Escribe el WhatsApp a 10 dígitos',true); return; } if(tel.length===10) tel='52'+tel; const url=location.origin+location.pathname+'?t='+encodeURIComponent(lastEmit.codigo); const msg='🎉 ¡Mozzafiato cumple 8 años! 🎂\n\n¡Ganaste '+lastEmit.jugadas+' jugada(s) en nuestra Tómbola de Aniversario!\n\n🎮 Juega aquí: '+url+'\n\nTu código: '+lastEmit.codigo+'\n\nGira la ruleta o rasca tu tarjeta. Si ganas, muestra tu código en caja para recibir tu premio. ¡Gracias por celebrar con nosotros! ☕'; window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank','noopener'); };
   function normMZ(s){ s=String(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{4}$/.test(s)) s='MZ8-'+s; return s; }
   $('#rd-find').onclick=doFind;
   $('#rd-code').addEventListener('keydown',e=>{ if(e.key==='Enter') doFind(); });
