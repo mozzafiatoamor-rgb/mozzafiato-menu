@@ -374,6 +374,10 @@
         </div>
         <div style="font-size:.76rem; color:var(--text-soft); margin-top:6px">Nube: se comparte entre tu cel y la caja. Demo: solo local, para probar sin conexión.</div>
       </div>
+      <div class="fld"><label>Pasar de Demo a la Nube</label>
+        <div class="adm-actions"><button class="primary" id="import-demo">⬆ Subir config y premios del Demo</button></div>
+        <div style="font-size:.76rem; color:var(--text-soft); margin-top:6px">Copia los ajustes, niveles, tramos y premios que armaste en Demo hacia la nube (no sube tickets ni ganadores). Debes estar en modo Nube y con tu cuenta.</div>
+      </div>
     </div>
     <div class="adm-pane" id="pane-ganadores">
       <div class="win-stat" id="win-stat"></div>
@@ -628,8 +632,21 @@
   $('#adm-play').onclick=()=>{ $('#admin').classList.remove('on'); loadConfig().then(()=>resetTicket()); };
 
   let aPremios=[],aCfg={};
-  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); const onv=$('#odds-nivel'); if(onv) onv.onchange=updateOdds; const pc=$('#pz-custom'); if(pc) pc.onclick=addPrizeCustom; const ta=$('#tr-add'); if(ta) ta.onclick=()=>{ aCfg.tramos=gatherTramos(); aCfg.tramos.push({min:0,jugadas:1}); renderTramos(); }; }catch(e){ toast(errMsg(e),true); } }
+  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); const onv=$('#odds-nivel'); if(onv) onv.onchange=updateOdds; const pc=$('#pz-custom'); if(pc) pc.onclick=addPrizeCustom; const idb=$('#import-demo'); if(idb) idb.onclick=importDemo; const ta=$('#tr-add'); if(ta) ta.onclick=()=>{ aCfg.tramos=gatherTramos(); aCfg.tramos.push({min:0,jugadas:1}); renderTramos(); }; }catch(e){ toast(errMsg(e),true); } }
   async function addPrizeCustom(){ const nombre=prompt('Nombre del premio (fuera del menú):'); if(!nombre||!nombre.trim()) return; const emoji=(prompt('Emoji (opcional):','🎁')||'🎁').trim()||'🎁'; try{ const d=await STORE.premioUpsert({nombre:nombre.trim(),emoji:emoji,peso:10,stock_max:0,tamano:'mediano'}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast('Premio agregado'); }catch(e){ toast(errMsg(e),true); } }
+  async function importDemo(){
+    if(STORE!==CloudStore){ toast('Cambia a modo ☁ Nube primero (en Ajustes)',true); return; }
+    let dd; try{ dd=await DemoStore.adminGet(); }catch(e){ toast('No hay datos de Demo en esta tablet',true); return; }
+    const dc=dd.config||{}, dpre=dd.premios||[];
+    if(!confirm('¿Subir a la NUBE los ajustes y '+dpre.length+' premio(s) del Demo de esta tablet? (No sube tickets ni ganadores.)')) return;
+    try{
+      await STORE.configSet({titulo:dc.titulo,subtitulo:dc.subtitulo,mecanica:dc.mecanica,require_code:dc.require_code,reset_diario:dc.reset_diario,regla_monto:dc.regla_monto,regla_tope:dc.regla_tope,no_premio_peso:dc.no_premio_peso,no_premio_label:dc.no_premio_label,decay_on:dc.decay_on,decay:dc.decay,niveles:dc.niveles,tramos:dc.tramos});
+      const existing=new Set(aPremios.map(p=>p.nombre)); let added=0,skip=0;
+      for(const p of dpre){ if(existing.has(p.nombre)){ skip++; continue; } await STORE.premioUpsert({nombre:p.nombre,emoji:p.emoji,tamano:p.tamano||'mediano',peso:p.peso,stock_max:p.stock_max}); added++; }
+      const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings();
+      toast('Subido ✓ · '+added+' premio(s) nuevos'+(skip?(' · '+skip+' ya existían'):''));
+    }catch(e){ toast(errMsg(e),true); }
+  }
   $$('.adm-tab').forEach(t=>t.onclick=()=>{ $$('.adm-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); $$('.adm-pane').forEach(p=>p.classList.remove('on')); $('#pane-'+t.dataset.pane).classList.add('on'); if(t.dataset.pane==='ganadores') renderWinners(); });
 
   function buildCatFilter(){ const sel=$('#pz-cat'); if(sel.dataset.done) return; [...new Set(CATALOGO.map(i=>i.cat))].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); }); sel.dataset.done='1'; }
