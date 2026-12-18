@@ -561,15 +561,15 @@
         '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
       if(cfg.require_code&&res.codigo){
         h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>';
-        h+='<div class="fel-cta">🎁 Muestra este <b>código</b> en caja para recibir tu premio.<br>📸 El botón <b>Compartir</b> crea una imagen para Facebook <b>sin tu código</b>, para presumirlo sin riesgo.</div>';
-        h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir</button><button class="btn-fb" id="fel-fb">Facebook</button></div>';
+        h+='<div class="fel-cta"><b>Para tu premio:</b> muéstralo en caja → lo validan → ¡te lo entregan! 🎁 (válido una sola vez).<br><b>📘 Compartir en Facebook</b>: imagen SIN tu código, para presumir y que nos sigan. <b>🎁 Mi código</b>: imagen CON tu QR y los pasos, para canjear (no la publiques).</div>';
+        h+='<div class="ov-actions"><button class="btn-fb" id="fel-share">📘 Compartir en Facebook</button><button class="btn-share" id="fel-canje">🎁 Mi código</button></div>';
         h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       } else {
         h+='<div class="ov-msg">¡Gracias por celebrar nuestros 8 años contigo!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       }
       card.innerHTML=h;
       if($('#fel-share')) $('#fel-share').onclick=()=>compartirFelicitacion(res);
-      if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} if(!FB_PAGE){ toast('Falta poner el Facebook de Mozzafiato'); return; } window.open(FB_PAGE,'_blank','noopener'); };
+      if($('#fel-canje')) $('#fel-canje').onclick=()=>compartirCanje(res);
     } else {
       sndLose();
       card.innerHTML='<div class="ov-emoji">🍀</div><div class="ov-ttl">¡Casi!</div><div class="ov-prize">'+esc(res.label||cfg.no_premio_label)+'</div><div class="ov-msg">Esta vez no tocó premio. ¡Gracias por jugar!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
@@ -582,15 +582,16 @@
   function svgToImg(svg){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))); }); }
   function wrap(g,txt,x,y,max,lh){ const words=String(txt||'').split(' '); let line='',yy=y; for(const w of words){ const t=line+w+' '; if(g.measureText(t).width>max&&line){ g.fillText(line.trim(),x,yy); line=w+' '; yy+=lh; } else line=t; } g.fillText(line.trim(),x,yy); }
   async function felicitacionCanvas(res){
-    const W=720,H=780,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    const W=720,H=940,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
     g.fillStyle='#faf8f3'; g.fillRect(0,0,W,H); g.strokeStyle='#c4ad82'; g.lineWidth=8; g.strokeRect(20,20,W-40,H-40); g.textAlign='center';
     const logo=LOGO_SEPIA?await loadImg(LOGO_SEPIA):null; if(logo){ const lw=340,lh=lw*(logo.height/logo.width); g.drawImage(logo,(W-lw)/2,80,lw,lh); }
     g.font='80px serif'; g.fillText(res.emoji||'🎉',W/2,360);
     g.fillStyle='#5e4f30'; g.font='900 78px Playfair Display,serif'; g.fillText('¡Gané! 🎉',W/2,460);
     g.font='800 46px Playfair Display,serif'; g.fillText('8º Aniversario',W/2,525);
     g.fillStyle='#e0533d'; g.font='700 46px Playfair Display,serif'; wrap(g,res.premio,W/2,600,W-140,52);
-    g.fillStyle='#6b5d3f'; g.font='italic 26px Libre Baskerville,serif'; g.fillText('¡Gracias por celebrar con nosotros! ☕',W/2,700);
-    g.font='22px Libre Baskerville,serif'; g.fillText('Mozzafiato · El placer del buen café',W/2,735);
+    g.fillStyle='#6b5d3f'; g.font='italic 26px Libre Baskerville,serif'; g.fillText('¡Gracias por celebrar con nosotros! ☕',W/2,685);
+    if(FB_PAGE){ const qi=await svgToImg(qrSvg(FB_PAGE)); if(qi){ const sz=150; g.fillStyle='#fff'; g.fillRect((W-sz)/2-8,712,sz+16,sz+16); g.drawImage(qi,(W-sz)/2,720,sz,sz); } g.fillStyle='#5e4f30'; g.font='700 30px Playfair Display,serif'; g.fillText('Síguenos en Facebook 📷',W/2,905); }
+    else { g.fillStyle='#6b5d3f'; g.font='22px Libre Baskerville,serif'; g.fillText('Mozzafiato · El placer del buen café',W/2,735); }
     return cv;
   }
   async function compartirFelicitacion(res){
@@ -602,6 +603,28 @@
       if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:msg}); return; }
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Imagen descargada');
     }catch(e){ if(e&&e.name==='AbortError') return; toast('No se pudo compartir',true); }
+  }
+  async function canjeCanvas(res){
+    const W=680,H=920,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    g.fillStyle='#faf8f3'; g.fillRect(0,0,W,H); g.strokeStyle='#5e4f30'; g.lineWidth=8; g.strokeRect(18,18,W-36,H-36); g.textAlign='center';
+    const logo=LOGO_SEPIA?await loadImg(LOGO_SEPIA):null; if(logo){ const lw=230,lh=lw*(logo.height/logo.width); g.drawImage(logo,(W-lw)/2,44,lw,lh); }
+    g.fillStyle='#5e4f30'; g.font='800 40px Playfair Display,serif'; g.fillText('Tu premio 🎁',W/2,250);
+    g.fillStyle='#e0533d'; g.font='700 42px Playfair Display,serif'; wrap(g,res.premio,W/2,310,W-120,46);
+    const qi=await svgToImg(qrSvg(res.codigo)); if(qi){ const s=250; g.fillStyle='#fff'; g.fillRect((W-s)/2-10,370,s+20,s+20); g.drawImage(qi,(W-s)/2,380,s,s); }
+    g.fillStyle='#5e4f30'; g.font='800 42px Playfair Display,serif'; g.fillText(res.codigo,W/2,700);
+    g.fillStyle='#3a3020'; g.font='22px Libre Baskerville,serif'; g.textAlign='left';
+    const lx=W/2-210; g.fillText('1.  Muéstralo en caja',lx,760); g.fillText('2.  Lo validamos',lx,796); g.fillText('3.  ¡Disfruta tu premio! 🎉',lx,832);
+    g.textAlign='center'; g.fillStyle='#a5482f'; g.font='italic 20px Libre Baskerville,serif'; g.fillText('Válido una sola vez · No lo publiques',W/2,880);
+    return cv;
+  }
+  async function compartirCanje(res){
+    const msg='🎁 Tu premio en Mozzafiato: '+res.premio+'  ·  Código: '+res.codigo+'\nPasos: 1) muéstralo en caja  2) lo validamos  3) ¡disfrútalo! (válido una sola vez). No lo publiques 🙂';
+    try{
+      const cv=await canjeCanvas(res); const blob=await new Promise(r=>cv.toBlob(r,'image/png',.95));
+      const file=new File([blob],'mi-codigo-'+res.codigo+'.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:msg}); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Imagen de canje descargada');
+    }catch(e){ if(e&&e.name==='AbortError') return; toast('No se pudo generar',true); }
   }
 
   function updateJug(){ $('#jug-rest').textContent=ticket?ticket.restantes:0; }
