@@ -243,6 +243,7 @@
 </div>
 
 <button class="gear" id="gear" title="Caja / Admin">⚙</button>
+<button class="gear" id="snd" title="Sonido" style="right:66px">🔊</button>
 <div class="modo-tag" id="modo-tag"></div>
 
 <div class="menu-pop" id="menu-pop"><div class="mp">
@@ -400,7 +401,7 @@
   const CATALOGO=MENU.concat(COMBOS.map(c=>({name:((String(c.label||'').replace(/\s*\(.*\)\s*$/,'').trim()||c.label||'Premio')+' (a elegir)'),cat:c.cat||'Para armar'})));
   const LOGO_SEPIA=(typeof MOZZA_LOGO_SEPIA!=='undefined')?MOZZA_LOGO_SEPIA:'';
   const HAS_DON=(typeof DON!=='undefined');
-  const FB_PAGE='https://www.facebook.com/share/1HwxUyNepJ/';
+  const FB_PAGE='';  // ← Facebook de Mozzafiato (pendiente)
   const PALETTE=['#e0533d','#2a9d8f','#e9b949','#8367c7','#4a9d5b','#e07a5f','#3d7ea6','#d4729a','#c98a2b','#5aa0a8'];
   const EMOJIS=['🎁','☕','🍰','🥐','🧁','🍮','🍪','🥤','🍵','🧋','🍩','🥪','🫖','🍫','⭐','🎀'];
 
@@ -485,6 +486,24 @@
   function buildSegs(){ const segs=premios.filter(p=>(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)).map(p=>({type:'prize',name:p.nombre,emoji:p.emoji||'🎁',weight:+p.peso})); if((+cfg.no_premio_peso||0)>0) segs.push({type:'none',label:cfg.no_premio_label,emoji:'🍀',weight:+cfg.no_premio_peso}); return segs; }
   function totW(s){ return s.reduce((a,x)=>a+x.weight,0); }
 
+  /* ─── sonido ─── */
+  let muted=false; try{ muted=localStorage.getItem('mozza_tombola_mute')==='1'; }catch(e){}
+  let actx=null; function AC(){ if(muted) return null; try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ return null; } return actx; }
+  function beep(freq,dur,type,vol,when){ const a=AC(); if(!a) return; const t=when||a.currentTime; const o=a.createOscillator(),g=a.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(freq,t); o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.start(t); o.stop(t+dur+0.03); }
+  function sndTicks(dur){ const a=AC(); if(!a) return; const start=a.currentTime; let acc=0,g=0.05; while(acc<dur){ beep(1500,0.022,'square',0.05,start+acc); acc+=g; g*=1.08; } }
+  function sndWin(){ const a=AC(); if(!a) return; [523.25,659.25,783.99,1046.5,1318.5].forEach((fr,i)=>beep(fr,0.34,'triangle',0.22,a.currentTime+i*0.11)); }
+  function sndLose(){ const a=AC(); if(!a) return; beep(440,0.18,'sine',0.15,a.currentTime); beep(329.63,0.3,'sine',0.15,a.currentTime+0.16); }
+
+  /* ─── vista de la ruleta: gajos IGUALES (el sorteo va por detrás) ─── */
+  function buildWheelView(){
+    const prizes=premios.filter(p=>(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)).map(p=>({type:'prize',name:p.nombre,emoji:p.emoji||'🎁'}));
+    if(!prizes.length) return [{type:'none',label:cfg.no_premio_label||'¡Suerte!',emoji:'🍀'}];
+    const target=Math.max(6, prizes.length*2); const fillers=Math.max(1, target-prizes.length);
+    const out=[]; let pi=0, fi=0;
+    while(pi<prizes.length || fi<fillers){ if(pi<prizes.length) out.push(prizes[pi++]); if(fi<fillers){ out.push({type:'none',label:cfg.no_premio_label||'¡Suerte!',emoji:'🍀'}); fi++; } }
+    return out;
+  }
+
   const cc=$('#confetti'),cx=cc.getContext('2d'); let parts=[],raf=null;
   function rsz(){ cc.width=innerWidth; cc.height=innerHeight; } rsz(); addEventListener('resize',rsz);
   function confetti(n){ for(let i=0;i<(n||160);i++) parts.push({x:Math.random()*cc.width,y:-20-Math.random()*cc.height*0.3,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,g:.08+Math.random()*.06,s:5+Math.random()*7,c:PALETTE[Math.floor(Math.random()*PALETTE.length)],rot:Math.random()*6.28,vr:(Math.random()-.5)*.3,life:120+Math.random()*60}); if(!raf) loopCC(); }
@@ -492,17 +511,19 @@
   (function(){ const box=$('#balloons'); for(let i=0;i<7;i++){ const b=document.createElement('div'); b.className='balloon'; b.style.left=(Math.random()*96)+'%'; b.style.background=PALETTE[i%PALETTE.length]; b.style.animationDuration=(16+Math.random()*14)+'s'; b.style.animationDelay=(-Math.random()*20)+'s'; const w=34+Math.random()*26; b.style.width=w+'px'; b.style.height=(w*1.25)+'px'; box.appendChild(b); } })();
 
   const wheel=$('#wheel'),wx=wheel.getContext('2d'); let wheelRot=0,spinning=false,wheelSegs=[];
-  function drawWheel(){ wheelSegs=buildSegs(); const R=wheel.width/2; wx.clearRect(0,0,wheel.width,wheel.height); const segs=wheelSegs,tot=totW(segs); if(!segs.length||tot<=0){ wx.fillStyle='#e5dfd0'; wx.beginPath(); wx.arc(R,R,R-6,0,6.2832); wx.fill(); wx.fillStyle='#8b7a52'; wx.font='bold 34px Playfair Display,serif'; wx.textAlign='center'; wx.textBaseline='middle'; wx.fillText('Sin premios',R,R); return; } let ang=-Math.PI/2; segs.forEach((s,i)=>{ const arc=(s.weight/tot)*2*Math.PI; wx.beginPath(); wx.moveTo(R,R); wx.arc(R,R,R-6,ang,ang+arc); wx.closePath(); wx.fillStyle=s.type==='none'?'#b9ac8d':PALETTE[i%PALETTE.length]; wx.fill(); wx.strokeStyle='rgba(255,255,255,.85)'; wx.lineWidth=3; wx.stroke(); wx.save(); wx.translate(R,R); wx.rotate(ang+arc/2); wx.textAlign='right'; wx.textBaseline='middle'; wx.fillStyle='#fff'; wx.font='40px serif'; wx.fillText(s.emoji,R-30,-14); wx.font='bold 20px Playfair Display,serif'; let l=(s.type==='none')?s.label:s.name; if(l.length>16) l=l.slice(0,15)+'…'; wx.fillText(l,R-22,16); wx.restore(); ang+=arc; }); }
+  function drawWheel(){ wheelSegs=buildWheelView(); const segs=wheelSegs, N=segs.length, R=wheel.width/2; wx.clearRect(0,0,wheel.width,wheel.height); if(!N){ return; } const arc=2*Math.PI/N; let ang=-Math.PI/2; segs.forEach((s,i)=>{ wx.beginPath(); wx.moveTo(R,R); wx.arc(R,R,R-6,ang,ang+arc); wx.closePath(); wx.fillStyle=s.type==='none'?'#c9b583':PALETTE[i%PALETTE.length]; wx.fill(); wx.strokeStyle='rgba(255,255,255,.9)'; wx.lineWidth=3; wx.stroke(); wx.save(); wx.translate(R,R); wx.rotate(ang+arc/2); wx.textAlign='right'; wx.textBaseline='middle'; wx.fillStyle='#fff'; wx.font='38px serif'; wx.fillText(s.emoji,R-28,-14); wx.font='bold 19px Playfair Display,serif'; let l=(s.type==='none')?s.label:s.name; if(l.length>15) l=l.slice(0,14)+'…'; wx.fillText(l,R-20,16); wx.restore(); ang+=arc; }); }
   async function spin(){
     if(spinning) return; if(!ticket||ticket.restantes<=0){ toast('No te quedan jugadas'); return; }
-    const segs=wheelSegs=buildSegs(),tot=totW(segs); if(!segs.length||tot<=0){ toast('No hay premios configurados'); return; }
-    spinning=true; $('#spin-btn').disabled=true;
+    const segs=wheelSegs; if(!segs||!segs.length){ toast('No hay premios configurados'); return; }
+    spinning=true; $('#spin-btn').disabled=true; sndTicks(5);
     let res; try{ res=await STORE.jugar(ticket.codigo); }catch(e){ spinning=false; $('#spin-btn').disabled=false; toast(errMsg(e),true); return; }
     if(res.error){ spinning=false; $('#spin-btn').disabled=false; toast(mapErr(res.error),true); if(res.error==='SIN_JUGADAS_RESTANTES'){ ticket.restantes=0; updateJug(); } return; }
     ticket.restantes=res.restantes;
-    let target=res.win?segs.find(s=>s.type==='prize'&&s.name===res.premio):segs.find(s=>s.type==='none'); if(!target) target=segs[Math.floor(Math.random()*segs.length)];
-    let acc=0,mid=0; for(const s of segs){ const arc=(s.weight/tot)*360; if(s===target){ mid=acc+arc/2; break; } acc+=arc; }
-    const finalRot=360*6-mid; wheelRot+=(finalRot-(((wheelRot%360)+360)%360)); wheel.style.transform='rotate('+wheelRot+'deg)';
+    const N=segs.length, arcd=360/N; let idx;
+    if(res.win){ idx=segs.findIndex(s=>s.type==='prize'&&s.name===res.premio); } else { const none=segs.map((s,i)=>s.type==='none'?i:-1).filter(i=>i>=0); idx=none.length?none[Math.floor(Math.random()*none.length)]:-1; }
+    if(idx<0) idx=Math.floor(Math.random()*N);
+    const jit=(Math.random()-0.5)*arcd*0.5; const finalRot=360*6-(idx*arcd+arcd/2)-jit;
+    wheelRot+=(finalRot-(((wheelRot%360)+360)%360)); wheel.style.transform='rotate('+wheelRot+'deg)';
     setTimeout(()=>{ spinning=false; $('#spin-btn').disabled=false; updateJug(); showResult(res); drawWheel(); },5100);
   }
 
@@ -535,12 +556,12 @@
   function showResult(res){
     const card=$('#ov-card');
     if(res.win){
-      confetti(230);
+      confetti(230); sndWin();
       let h=(LOGO_SEPIA?'<img class="fel-logo" src="'+LOGO_SEPIA+'" alt="">':'')+
         '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
       if(cfg.require_code&&res.codigo){
         h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>';
-        h+='<div class="fel-cta">📸 ¡Súbela a Facebook y etiqueta a <b>Mozzafiato</b>! Muestra este código en caja para recibir tu premio 🎁</div>';
+        h+='<div class="fel-cta">🎁 Muestra este <b>código</b> en caja para recibir tu premio.<br>📸 El botón <b>Compartir</b> crea una imagen para Facebook <b>sin tu código</b>, para presumirlo sin riesgo.</div>';
         h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir</button><button class="btn-fb" id="fel-fb">Facebook</button></div>';
         h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       } else {
@@ -548,8 +569,9 @@
       }
       card.innerHTML=h;
       if($('#fel-share')) $('#fel-share').onclick=()=>compartirFelicitacion(res);
-      if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} window.open(FB_PAGE,'_blank','noopener'); };
+      if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} if(!FB_PAGE){ toast('Falta poner el Facebook de Mozzafiato'); return; } window.open(FB_PAGE,'_blank','noopener'); };
     } else {
+      sndLose();
       card.innerHTML='<div class="ov-emoji">🍀</div><div class="ov-ttl">¡Casi!</div><div class="ov-prize">'+esc(res.label||cfg.no_premio_label)+'</div><div class="ov-msg">Esta vez no tocó premio. ¡Gracias por jugar!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
     }
     $('#ov-again').onclick=afterPlay; $('#ov').classList.add('on');
@@ -560,20 +582,20 @@
   function svgToImg(svg){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))); }); }
   function wrap(g,txt,x,y,max,lh){ const words=String(txt||'').split(' '); let line='',yy=y; for(const w of words){ const t=line+w+' '; if(g.measureText(t).width>max&&line){ g.fillText(line.trim(),x,yy); line=w+' '; yy+=lh; } else line=t; } g.fillText(line.trim(),x,yy); }
   async function felicitacionCanvas(res){
-    const W=720,H=960,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+    const W=720,H=780,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
     g.fillStyle='#faf8f3'; g.fillRect(0,0,W,H); g.strokeStyle='#c4ad82'; g.lineWidth=8; g.strokeRect(20,20,W-40,H-40); g.textAlign='center';
-    const logo=LOGO_SEPIA?await loadImg(LOGO_SEPIA):null; if(logo){ const lw=320,lh=lw*(logo.height/logo.width); g.drawImage(logo,(W-lw)/2,60,lw,lh); }
-    g.fillStyle='#5e4f30'; g.font='900 70px Playfair Display,serif'; g.fillText('¡Gané! 🎉',W/2,320);
-    g.font='800 44px Playfair Display,serif'; g.fillText('8º Aniversario',W/2,380);
-    g.fillStyle='#e0533d'; g.font='700 40px Playfair Display,serif'; wrap(g,res.premio,W/2,450,W-140,46);
-    const qi=await svgToImg(qrSvg(res.codigo)); if(qi){ const s=220; g.fillStyle='#fff'; g.fillRect((W-s)/2-10,560-10,s+20,s+20); g.drawImage(qi,(W-s)/2,560,s,s); }
-    g.fillStyle='#5e4f30'; g.font='800 40px Playfair Display,serif'; g.fillText(res.codigo,W/2,840);
-    g.fillStyle='#6b5d3f'; g.font='italic 24px Libre Baskerville,serif'; g.fillText('Etiqueta a Mozzafiato y preséntalo en caja',W/2,890);
+    const logo=LOGO_SEPIA?await loadImg(LOGO_SEPIA):null; if(logo){ const lw=340,lh=lw*(logo.height/logo.width); g.drawImage(logo,(W-lw)/2,80,lw,lh); }
+    g.font='80px serif'; g.fillText(res.emoji||'🎉',W/2,360);
+    g.fillStyle='#5e4f30'; g.font='900 78px Playfair Display,serif'; g.fillText('¡Gané! 🎉',W/2,460);
+    g.font='800 46px Playfair Display,serif'; g.fillText('8º Aniversario',W/2,525);
+    g.fillStyle='#e0533d'; g.font='700 46px Playfair Display,serif'; wrap(g,res.premio,W/2,600,W-140,52);
+    g.fillStyle='#6b5d3f'; g.font='italic 26px Libre Baskerville,serif'; g.fillText('¡Gracias por celebrar con nosotros! ☕',W/2,700);
+    g.font='22px Libre Baskerville,serif'; g.fillText('Mozzafiato · El placer del buen café',W/2,735);
     return cv;
   }
   async function compartirFelicitacion(res){
     try{ STORE.marcarCompartido(res.codigo); }catch(e){}
-    const msg='¡Gané en el 8º aniversario de Mozzafiato! 🎉 '+res.premio+' · Síguenos: '+FB_PAGE;
+    const msg='🎉 ¡Gané '+res.premio+' en el 8º aniversario de Mozzafiato! 🎂☕ #Mozzafiato8Años';
     try{
       const cv=await felicitacionCanvas(res); const blob=await new Promise(r=>cv.toBlob(r,'image/png',.95));
       const file=new File([blob],'felicitacion-mozzafiato.png',{type:'image/png'});
@@ -603,6 +625,7 @@
   $('#ticket-input').addEventListener('keydown',e=>{ if(e.key==='Enter') startTicket($('#ticket-input').value); });
 
   $('#gear').onclick=()=>$('#menu-pop').classList.add('on');
+  (function(){ const sb=$('#snd'); if(sb){ sb.textContent=muted?'🔇':'🔊'; sb.onclick=()=>{ muted=!muted; try{ localStorage.setItem('mozza_tombola_mute',muted?'1':'0'); }catch(e){} sb.textContent=muted?'🔇':'🔊'; if(!muted) AC(); }; } })();
   $('#menu-cancel').onclick=()=>$('#menu-pop').classList.remove('on');
   $('#menu-pop').onclick=e=>{ if(e.target.id==='menu-pop') $('#menu-pop').classList.remove('on'); };
   $('#go-caja').onclick=()=>{ $('#menu-pop').classList.remove('on'); openCajaGate(); };
