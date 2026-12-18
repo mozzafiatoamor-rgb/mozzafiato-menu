@@ -390,7 +390,7 @@
   const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
   const MENU=(typeof COTIZADOR_MENU!=='undefined')?COTIZADOR_MENU:[];
   const COMBOS=(typeof COTIZADOR_COMBOS!=='undefined')?COTIZADOR_COMBOS:[];
-  const CATALOGO=MENU.concat(COMBOS.map(c=>({name:(String(c.label||'').replace(/\s*\(.*\)\s*$/,'').trim()||c.label||'Premio'),cat:c.cat||'Para armar'})));
+  const CATALOGO=MENU.concat(COMBOS.map(c=>({name:((String(c.label||'').replace(/\s*\(.*\)\s*$/,'').trim()||c.label||'Premio')+' (a elegir)'),cat:c.cat||'Para armar'})));
   const LOGO_SEPIA=(typeof MOZZA_LOGO_SEPIA!=='undefined')?MOZZA_LOGO_SEPIA:'';
   const HAS_DON=(typeof DON!=='undefined');
   const FB_PAGE='https://www.facebook.com/share/1HwxUyNepJ/';
