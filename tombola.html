@@ -99,6 +99,11 @@
   .fel-qr svg{width:100%; height:100%; display:block}
   .fel-code{font-family:var(--display); font-weight:800; font-size:1.5rem; color:var(--gold-dark); letter-spacing:.08em}
   .fel-cta{font-size:.86rem; color:var(--text); background:var(--bg); border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin:12px 0 4px; line-height:1.4}
+  .fel-steps-t{font-family:var(--display); color:var(--gold-dark); font-size:1rem; margin:14px 0 10px; text-align:center}
+  .fel-step{display:flex; gap:11px; align-items:flex-start; text-align:left; margin-bottom:13px}
+  .fel-step .sn{flex:0 0 30px; height:30px; border-radius:50%; background:var(--gold-dark); color:#f3ecd9; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; font-size:1rem}
+  .fel-step .sc{flex:1; font-size:.92rem; line-height:1.4; color:var(--text)}
+  .fel-step .sc button{margin-top:7px; width:100%; padding:12px; border-radius:11px; font-size:.98rem; font-family:var(--display); font-weight:700}
   .ov-actions{display:flex; gap:9px; margin-top:16px; flex-wrap:wrap}
   .ov-actions button{flex:1; min-width:120px; padding:12px; border-radius:13px; font-size:.95rem}
   .btn-fb{background:#1877f2; color:#fff; font-family:var(--display); font-weight:700}
@@ -563,9 +568,10 @@
         '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
       if(phoneMode){
         if(res.codigo){ h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>'; }
-        h+='<div class="fel-cta"><b>🎁 Muestra tu código en caja</b> para recibir tu premio (válido una sola vez).<br>📲 ¡Compártelo y síguenos! 👇</div>';
-        h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir imagen</button><button class="btn-fb" id="fel-fb">📘 Ir a Facebook</button></div>';
-        h+='<div class="ov-actions"><button class="btn-share" id="fel-canje" style="flex:1;background:var(--gold-dark)">🎁 Mi código (canje)</button></div>';
+        h+='<div class="fel-steps-t">Pasos para canjear tu premio:</div>';
+        h+='<div class="fel-step"><span class="sn">1</span><div class="sc">Síguenos en Facebook (con el botón).<button class="btn-fb" id="fel-fb">📘 Ir a Facebook</button></div></div>';
+        h+='<div class="fel-step"><span class="sn">2</span><div class="sc">Comparte tu imagen de ganador en tu Facebook y <b>etiquétanos</b>.<button class="btn-share" id="fel-share">📲 Compartir imagen</button></div></div>';
+        h+='<div class="fel-step"><span class="sn">3</span><div class="sc">Canjea tu cupón en caja (muestra tu código).<button class="btn-share" id="fel-canje" style="background:var(--gold-dark)">🎁 Mi código</button></div></div>';
         h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Cerrar</button></div>';
       } else if(res.codigo){
         h+='<div class="fel-qr">'+qrSvg(premioUrl(res.codigo))+'</div>';
