@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mozzafiato · Tómbola 8º Aniversario</title>
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tómbola Mozzafiato">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5e4f30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Libre+Baskerville:ital@0;1&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -249,6 +254,7 @@
 
 <button class="gear" id="gear" title="Caja / Admin">⚙</button>
 <button class="gear" id="snd" title="Sonido" style="right:66px">🔊</button>
+<button class="gear" id="fs" title="Pantalla completa" style="right:118px">⛶</button>
 <div class="modo-tag" id="modo-tag"></div>
 
 <div class="menu-pop" id="menu-pop"><div class="mp">
@@ -672,6 +678,7 @@
 
   $('#gear').onclick=()=>$('#menu-pop').classList.add('on');
   (function(){ const sb=$('#snd'); if(sb){ sb.textContent=muted?'🔇':'🔊'; sb.onclick=()=>{ muted=!muted; try{ localStorage.setItem('mozza_tombola_mute',muted?'1':'0'); }catch(e){} sb.textContent=muted?'🔇':'🔊'; if(!muted) AC(); }; } })();
+  (function(){ const fb=$('#fs'); if(!fb) return; const el=document.documentElement; if(!el.requestFullscreen){ fb.style.display='none'; return; } fb.onclick=()=>{ try{ if(document.fullscreenElement){ document.exitFullscreen(); fb.textContent='⛶'; } else { el.requestFullscreen(); fb.textContent='🗗'; } }catch(e){} }; document.addEventListener('fullscreenchange',()=>{ fb.textContent=document.fullscreenElement?'🗗':'⛶'; }); })();
   $('#menu-cancel').onclick=()=>$('#menu-pop').classList.remove('on');
   $('#menu-pop').onclick=e=>{ if(e.target.id==='menu-pop') $('#menu-pop').classList.remove('on'); };
   $('#go-caja').onclick=()=>{ $('#menu-pop').classList.remove('on'); openCajaGate(); };
