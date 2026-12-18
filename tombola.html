@@ -561,14 +561,16 @@
         '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
       if(cfg.require_code&&res.codigo){
         h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>';
-        h+='<div class="fel-cta"><b>Para tu premio:</b> muéstralo en caja → lo validan → ¡te lo entregan! 🎁 (válido una sola vez).<br><b>📘 Compartir en Facebook</b>: imagen SIN tu código, para presumir y que nos sigan. <b>🎁 Mi código</b>: imagen CON tu QR y los pasos, para canjear (no la publiques).</div>';
-        h+='<div class="ov-actions"><button class="btn-fb" id="fel-share">📘 Compartir en Facebook</button><button class="btn-share" id="fel-canje">🎁 Mi código</button></div>';
+        h+='<div class="fel-cta"><b>Premio:</b> muéstralo en caja → lo validan → ¡te lo entregan! 🎁 (válido una sola vez).<br><b>📲 Compartir imagen</b>: sube tu foto (elige Facebook o WhatsApp). <b>📘 Ir a Facebook</b>: abre nuestra página para seguirnos. <b>🎁 Mi código</b>: imagen con tu QR para canjear (no la publiques).</div>';
+        h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir imagen</button><button class="btn-fb" id="fel-fb">📘 Ir a Facebook</button></div>';
+        h+='<div class="ov-actions"><button class="btn-share" id="fel-canje" style="flex:1;background:var(--gold-dark)">🎁 Mi código (canje)</button></div>';
         h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       } else {
         h+='<div class="ov-msg">¡Gracias por celebrar nuestros 8 años contigo!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       }
       card.innerHTML=h;
       if($('#fel-share')) $('#fel-share').onclick=()=>compartirFelicitacion(res);
+      if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} if(!FB_PAGE){ toast('Falta el Facebook de Mozzafiato'); return; } window.open(FB_PAGE,'_blank','noopener'); };
       if($('#fel-canje')) $('#fel-canje').onclick=()=>compartirCanje(res);
     } else {
       sndLose();
