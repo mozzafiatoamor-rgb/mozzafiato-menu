@@ -35,9 +35,9 @@
 
   #confetti{position:fixed; inset:0; z-index:90; pointer-events:none}
   .balloons{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
-  .balloon{position:absolute; bottom:-120px; border-radius:50% 50% 48% 48%; opacity:.5; animation:floatUp linear infinite}
+  .balloon{position:absolute; bottom:-120px; border-radius:50% 50% 48% 48%; opacity:.55; animation:floatUp linear infinite; will-change:transform; -webkit-backface-visibility:hidden; backface-visibility:hidden}
   .balloon::after{content:''; position:absolute; bottom:-8px; left:50%; width:1px; height:34px; background:rgba(94,79,48,.35)}
-  @keyframes floatUp{ to{ transform:translateY(-115vh) rotate(8deg); } }
+  @keyframes floatUp{ from{ transform:translate3d(0,0,0) rotate(0deg); } to{ transform:translate3d(0,-115vh,0) rotate(8deg); } }
 
   #play{position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px 16px 36px}
   .brand-top{text-align:center; margin-top:6px}
