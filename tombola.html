@@ -432,6 +432,7 @@
     async canjeConsultar(pin,code){ return await DON.rpc('tomb_canje_consultar',{p_pin:pin,p_codigo:code}); },
     async canjeMarcar(pin,code){ return await DON.rpc('tomb_canje_marcar',{p_pin:pin,p_codigo:code}); },
     async marcarCompartido(code){ return await DON.rpc('tomb_marcar_compartido',{p_codigo:code}); },
+    async premioConsulta(code){ return await DON.rpc('tomb_premio_consulta',{p_codigo:code}); },
     isAdmin(){ return HAS_DON&&!!DON.getSesion(); },
     async login(email,pass){ await DON.login(email,pass); },
     logout(){ if(HAS_DON) DON.logout(); }
@@ -472,6 +473,7 @@
     async canjeConsultar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const g=dLoad(D_WIN,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; return {codigo:g.codigo,premio:g.premio_nombre,emoji:g.emoji,ganado_en:g.ganado_en,entregado:g.entregado,entregado_en:g.entregado_en}; },
     async canjeMarcar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; if(g.entregado) return {error:'YA_CANJEADO',entregado_en:g.entregado_en}; g.entregado=true; g.entregado_en=Date.now(); dSave(D_WIN,w); return {ok:true}; },
     async marcarCompartido(code){ const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===String(code).toUpperCase()); if(g){ g.compartido=true; dSave(D_WIN,w); } return {ok:true}; },
+    async premioConsulta(code){ const g=dLoad(D_WIN,[]).find(x=>x.codigo===String(code).toUpperCase()); return g?{codigo:g.codigo,premio:g.premio_nombre,emoji:g.emoji,entregado:g.entregado}:{error:'NO_EXISTE'}; },
     isAdmin(){ return DemoStore._adm===true; },
     async login(email,pass){ if(pass!==String(dLoad(D_ADM,'1234'))) throw new Error('PIN incorrecto'); DemoStore._adm=true; },
     logout(){ DemoStore._adm=false; }
@@ -553,18 +555,22 @@
   sc.addEventListener('mousedown',scStart); sc.addEventListener('mousemove',scMove); addEventListener('mouseup',scEnd);
   sc.addEventListener('touchstart',scStart,{passive:false}); sc.addEventListener('touchmove',scMove,{passive:false}); sc.addEventListener('touchend',scEnd);
 
-  function showResult(res){
+  function showResult(res, phoneMode){
     const card=$('#ov-card');
     if(res.win){
       confetti(230); sndWin();
       let h=(LOGO_SEPIA?'<img class="fel-logo" src="'+LOGO_SEPIA+'" alt="">':'')+
         '<div class="ov-emoji">'+(res.emoji||'🎉')+'</div><div class="ov-ttl">¡Felicidades! 🎉</div><div class="ov-prize">Ganaste: '+esc(res.premio)+'</div>';
-      if(cfg.require_code&&res.codigo){
-        h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>';
-        h+='<div class="fel-cta"><b>Premio:</b> muéstralo en caja → lo validan → ¡te lo entregan! 🎁 (válido una sola vez).<br><b>📲 Compartir imagen</b>: sube tu foto (elige Facebook o WhatsApp). <b>📘 Ir a Facebook</b>: abre nuestra página para seguirnos. <b>🎁 Mi código</b>: imagen con tu QR para canjear (no la publiques).</div>';
+      if(phoneMode){
+        if(res.codigo){ h+='<div class="fel-qr">'+qrSvg(res.codigo)+'</div><div class="fel-code">'+esc(res.codigo)+'</div>'; }
+        h+='<div class="fel-cta"><b>🎁 Muestra tu código en caja</b> para recibir tu premio (válido una sola vez).<br>📲 ¡Compártelo y síguenos! 👇</div>';
         h+='<div class="ov-actions"><button class="btn-share" id="fel-share">📲 Compartir imagen</button><button class="btn-fb" id="fel-fb">📘 Ir a Facebook</button></div>';
         h+='<div class="ov-actions"><button class="btn-share" id="fel-canje" style="flex:1;background:var(--gold-dark)">🎁 Mi código (canje)</button></div>';
-        h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Seguir jugando</button></div>';
+        h+='<div class="ov-actions"><button class="btn-ghost" id="ov-again" style="flex:1">Cerrar</button></div>';
+      } else if(res.codigo){
+        h+='<div class="fel-qr">'+qrSvg(premioUrl(res.codigo))+'</div>';
+        h+='<div class="fel-cta">📱 <b>Escanea este QR con tu celular</b> para compartir tu premio y seguirnos.<br>🎁 Tu código para caja: <b>'+esc(res.codigo)+'</b> (válido una sola vez).</div>';
+        h+='<div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       } else {
         h+='<div class="ov-msg">¡Gracias por celebrar nuestros 8 años contigo!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       }
@@ -574,9 +580,18 @@
       if($('#fel-canje')) $('#fel-canje').onclick=()=>compartirCanje(res);
     } else {
       sndLose();
-      card.innerHTML='<div class="ov-emoji">🍀</div><div class="ov-ttl">¡Casi!</div><div class="ov-prize">'+esc(res.label||cfg.no_premio_label)+'</div><div class="ov-msg">Esta vez no tocó premio. ¡Gracias por jugar!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
+      card.innerHTML='<div class="ov-emoji">🍀</div><div class="ov-ttl">¡Casi!</div><div class="ov-prize">'+esc(res.label||cfg.no_premio_label)+'</div><div class="ov-msg">Esta vez no tocó premio. ¡Gracias por jugar!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">'+(phoneMode?'Cerrar':'Seguir jugando')+'</button></div>';
     }
-    $('#ov-again').onclick=afterPlay; $('#ov').classList.add('on');
+    const ag=$('#ov-again'); if(ag) ag.onclick = phoneMode ? (()=>{ $('#ov').classList.remove('on'); phoneThanks(); }) : afterPlay;
+    $('#ov').classList.add('on');
+  }
+  function phoneThanks(){ $('#play-title').textContent='🎉 ¡Gracias!'; $('#play-sub').textContent='Muestra tu código en caja para recibir tu premio.'; }
+  async function showPremioPage(code){
+    $('#ticket-box').style.display='none'; $('#game-zone').style.display='none';
+    $('#play-title').textContent='🎉 ¡Tu premio!'; $('#play-sub').textContent='Compártelo y síguenos en Facebook';
+    let g; try{ g=await STORE.premioConsulta(code); }catch(e){ g={error:'ERR'}; }
+    if(!g||g.error){ $('#play-title').textContent='Código no encontrado'; $('#play-sub').textContent='Revisa el QR e intenta de nuevo.'; return; }
+    showResult({win:true, premio:g.premio, emoji:g.emoji, codigo:g.codigo, require_code:true}, true);
   }
   function afterPlay(){ $('#ov').classList.remove('on'); if(ticket&&ticket.restantes>0){ goChooser(); } else { toast('Se acabaron tus jugadas. ¡Gracias!'); resetTicket(); } }
 
@@ -665,6 +680,7 @@
   async function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
   $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { lastEmit={codigo:r.codigo,jugadas:r.jugadas}; $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(playUrl(r.codigo)); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
   function playUrl(code){ return location.origin+location.pathname+'?t='+encodeURIComponent(code); }
+  function premioUrl(code){ return location.origin+location.pathname+'?premio='+encodeURIComponent(code); }
   async function emitQrCanvas(code,jugadas,url){
     const W=640,H=860,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
     g.fillStyle='#faf8f3'; g.fillRect(0,0,W,H); g.strokeStyle='#c4ad82'; g.lineWidth=8; g.strokeRect(18,18,W-36,H-36); g.textAlign='center';
@@ -759,7 +775,7 @@
   $('#win-reload').onclick=renderWinners;
   $('#win-export').onclick=()=>{ if(!winCache.length){ toast('Sin datos'); return; } const csv='Codigo,Premio,Fecha,Estado\n'+winCache.map(w=>'"'+w.codigo+'","'+String(w.premio_nombre).replace(/"/g,'""')+'","'+fechaHora(w.ganado_en)+'","'+(w.entregado?'Entregado':'Pendiente')+'"').join('\n'); const b=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 
-    (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
+    (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const pr=params.get('premio'); if(pr){ showPremioPage(pr); return; } const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
 })();
 </script>
 </body>
