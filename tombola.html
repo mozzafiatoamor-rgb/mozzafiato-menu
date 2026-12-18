@@ -401,7 +401,7 @@
   const CATALOGO=MENU.concat(COMBOS.map(c=>({name:((String(c.label||'').replace(/\s*\(.*\)\s*$/,'').trim()||c.label||'Premio')+' (a elegir)'),cat:c.cat||'Para armar'})));
   const LOGO_SEPIA=(typeof MOZZA_LOGO_SEPIA!=='undefined')?MOZZA_LOGO_SEPIA:'';
   const HAS_DON=(typeof DON!=='undefined');
-  const FB_PAGE='';  // ← Facebook de Mozzafiato (pendiente)
+  const FB_PAGE='https://www.facebook.com/share/1BnRvXP4qo/';  // Facebook de Mozzafiato
   const PALETTE=['#e0533d','#2a9d8f','#e9b949','#8367c7','#4a9d5b','#e07a5f','#3d7ea6','#d4729a','#c98a2b','#5aa0a8'];
   const EMOJIS=['🎁','☕','🍰','🥐','🧁','🍮','🍪','🥤','🍵','🧋','🍩','🥪','🫖','🍫','⭐','🎀'];
 
@@ -595,7 +595,7 @@
   }
   async function compartirFelicitacion(res){
     try{ STORE.marcarCompartido(res.codigo); }catch(e){}
-    const msg='🎉 ¡Gané '+res.premio+' en el 8º aniversario de Mozzafiato! 🎂☕ #Mozzafiato8Años';
+    const msg='🎉 ¡Gané '+res.premio+' en el 8º aniversario de Mozzafiato! 🎂☕ Síguenos: '+FB_PAGE+' #Mozzafiato8Años';
     try{
       const cv=await felicitacionCanvas(res); const blob=await new Promise(r=>cv.toBlob(r,'image/png',.95));
       const file=new File([blob],'felicitacion-mozzafiato.png',{type:'image/png'});
