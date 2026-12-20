@@ -144,7 +144,7 @@
   }
 
   // ── Formatos ──
-  var mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+  var mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 0 });
   function dinero(n) { return mxn.format(Number(n) || 0); }
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   function fecha(iso) { // 'YYYY-MM-DD' → '31 de enero de 2027'
