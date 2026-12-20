@@ -13,7 +13,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare t public.tomb_tickets; cfg public.tomb_config; i int; dec numeric;
         niv jsonb; pesos jsonb; wg numeric; wm numeric; wc numeric; wn numeric; tot numeric;
         catpick text; r numeric; acc numeric := 0; chosen public.tomb_premios; forced public.tomb_premios;
-        cons public.tomb_premios; cod text; rest int; has_prize boolean := false;
+        cons public.tomb_premios; cod text; rest int; has_prize boolean := false; is_cons boolean := false;
 begin
   perform public.tomb_touch_reset();
   select * into t from public.tomb_tickets where codigo = upper(trim(p_codigo)) for update;
@@ -75,13 +75,21 @@ begin
   if not has_prize and cfg.premio_consolacion is not null then
     select * into cons from public.tomb_premios where id = cfg.premio_consolacion;
     if cons.id is not null and cons.activo and (cons.stock_max = 0 or cons.stock_left > 0) then
-      chosen := cons; has_prize := true;
+      chosen := cons; has_prize := true; is_cons := true;
     end if;
   end if;
 
   -- (f) sin premio
   if not has_prize then
     return jsonb_build_object('win', false, 'label', cfg.no_premio_label, 'restantes', rest);
+  end if;
+
+  -- (f2) consolacion: se entrega SIN codigo ni registro (no se comparte en redes)
+  if is_cons then
+    if chosen.stock_max > 0 then
+      update public.tomb_premios set stock_left = greatest(0, stock_left-1) where id = chosen.id;
+    end if;
+    return jsonb_build_object('win', true, 'premio', chosen.nombre, 'emoji', chosen.emoji, 'consolacion', true, 'restantes', rest);
   end if;
 
   -- (g) otorgar (descontar stock + registrar ganador con código)
