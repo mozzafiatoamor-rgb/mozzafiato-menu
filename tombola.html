@@ -84,6 +84,11 @@
   .wheel-ptr{position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:5; width:0; height:0; border-left:19px solid transparent; border-right:19px solid transparent; border-top:30px solid var(--f1); filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
   .spin-row{margin-top:20px; display:flex; gap:12px; align-items:center}
   .scratch-wrap{position:relative; width:min(90vw,420px); height:260px; margin:10px auto 0; border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(58,48,32,.26); border:3px solid var(--gold-dark)}
+  .ruleta-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:16px; width:100%}
+  .wheel-legend{display:flex; flex-direction:column; gap:7px; text-align:left; max-width:210px; min-width:150px}
+  .lg-item{display:flex; align-items:center; gap:8px; font-size:.9rem; color:var(--text)}
+  .lg-dot{flex:0 0 16px; width:16px; height:16px; border-radius:4px; border:1px solid rgba(0,0,0,.18)}
+  .lg-tx{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .scratch-prize{position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #fff, #f6eedd); padding:16px}
   .scratch-prize .sp-emoji{font-size:4rem}
   .scratch-prize .sp-name{font-family:var(--display); font-size:1.5rem; color:var(--gold-dark); margin-top:6px}
@@ -152,7 +157,7 @@
   .pz .pz-name{text-align:left; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pz .pz-emoji{font-size:1.3rem; text-align:center}
   .pz .pz-odds{font-size:.74rem; color:var(--gold-dark); text-align:center}
-  .pz .pz-del{background:transparent; color:var(--danger); font-size:1rem}
+  .pz .pz-del{background:rgba(165,72,47,.14); color:var(--danger); font-size:1.15rem; border-radius:8px; font-weight:700}
   .pz select.pz-t{padding:6px 2px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:.76rem; width:100%}
   .pz-col-h{display:grid; grid-template-columns:44px 1fr 96px 52px 52px 50px 28px; gap:6px; font-size:.58rem; text-transform:uppercase; color:var(--text-soft); padding-bottom:4px}
   .pz-col-h span{text-align:center}
@@ -239,7 +244,7 @@
     </div>
     <div class="stage" id="stage-ruleta">
       <div class="back-row"><button class="btn-ghost back-btn">‹ Volver</button></div>
-      <div class="wheel-wrap"><div class="wheel-ptr"></div><canvas id="wheel" width="880" height="880"></canvas><div class="wheel-hub">🎉</div></div>
+      <div class="ruleta-row"><div class="wheel-wrap"><div class="wheel-ptr"></div><canvas id="wheel" width="880" height="880"></canvas><div class="wheel-hub">🎉</div></div><div class="wheel-legend" id="wheel-legend"></div></div>
       <div class="spin-row"><button class="btn-big" id="spin-btn">¡GIRAR! 🎡</button></div>
     </div>
     <div class="stage" id="stage-rasp">
@@ -347,6 +352,7 @@
       <div class="noprize">
         <div style="font-family:var(--display); color:var(--gold-dark); font-size:.86rem">🍀 Sin premio (sigue participando)</div>
         <div class="np-row"><input id="np-label" type="text" placeholder="Texto"><input id="np-weight" type="number" min="0" placeholder="Peso"></div>
+        <div style="margin-top:12px"><label style="font-size:.82rem;color:var(--gold-dark);font-family:var(--display)">🎁 Premio de consolación</label><select id="set-consol" style="width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><option value="">— Ninguno —</option></select><div style="font-size:.72rem;color:var(--text-soft);margin-top:4px">Si eliges uno, cuando no gane recibe este premio (con su código). Tip: ponle Stock 0 (ilimitado) y "Sin premio" en 0.</div></div>
       </div>
       <div class="odds-box"><div class="ob-t">Probabilidad de ganar — nivel <select id="odds-nivel" style="padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--white)"><option value="normal">Normal</option><option value="vip">VIP</option><option value="premium">Premium</option></select></div><div class="ob-big" id="odds-win">—</div><div class="ob-l" id="odds-detail"></div></div>
     </div>
@@ -392,7 +398,7 @@
     </div>
     <div class="adm-pane" id="pane-ganadores">
       <div class="win-stat" id="win-stat"></div>
-      <div class="adm-actions"><button id="win-export">📤 Exportar CSV</button><button id="win-reload">↻ Actualizar</button></div>
+      <div class="adm-actions"><button id="win-export">📤 Exportar CSV</button><button id="win-reload">↻ Actualizar</button><button id="win-clear" style="color:var(--danger)">🗑 Borrar todos</button></div>
       <div id="win-table" style="margin-top:12px"></div>
     </div>
   </div>
@@ -401,9 +407,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=6"></script>
-<script src="cotizador-data.js?v=6"></script>
-<script src="donativos-comun.js?v=6"></script>
+<script src="vendor/qrcode.js?v=8"></script>
+<script src="cotizador-data.js?v=8"></script>
+<script src="donativos-comun.js?v=8"></script>
 <script>
 (function(){
   "use strict";
@@ -435,6 +441,8 @@
     async configGet(){ return await DON.rpc('tomb_config_get',{}); },
     async adminGet(){ return await DON.rpc('tomb_admin_get',{},true); },
     async ganadores(){ return await DON.rpc('tomb_ganadores_list',{p_limit:300},true); },
+    async ganadorDel(codigo){ return await DON.rpc('tomb_ganador_del',{p_codigo:codigo},true); },
+    async ganadoresClear(){ return await DON.rpc('tomb_ganadores_clear',{},true); },
     async configSet(p){ return await DON.rpc('tomb_config_set',{p},true); },
     async premioUpsert(p){ return await DON.rpc('tomb_premio_upsert',{p},true); },
     async premioDel(id){ return await DON.rpc('tomb_premio_del',{p_id:id},true); },
@@ -461,6 +469,8 @@
     async configGet(){ dReset(); return {config:dCfg(),premios:dLoad(D_PRE,[]).filter(p=>p.activo!==false)}; },
     async adminGet(){ dReset(); const w=dLoad(D_WIN,[]); return {config:dCfg(),premios:dLoad(D_PRE,[]),stats:{ganados:w.length,entregados:w.filter(x=>x.entregado).length,hoy:w.filter(x=>new Date(x.ganado_en).toDateString()===new Date().toDateString()).length,tickets:dLoad(D_TKT,[]).length}}; },
     async ganadores(){ return dLoad(D_WIN,[]); },
+    async ganadorDel(codigo){ dSave(D_WIN, dLoad(D_WIN,[]).filter(x=>x.codigo!==String(codigo).toUpperCase())); return {ok:true}; },
+    async ganadoresClear(){ dSave(D_WIN,[]); return {ok:true}; },
     async configSet(p){ const c=dCfg(); Object.keys(p).forEach(k=>{ if(p[k]!==undefined&&p[k]!==null) c[k]=p[k]; }); dSave(D_CFG,c); return await this.adminGet(); },
     async premioUpsert(p){ const pr=dLoad(D_PRE,[]); if(p.id){ const i=pr.findIndex(x=>x.id===p.id); if(i>=0){ const cur=pr[i]; Object.keys(p).forEach(k=>{ if(p[k]!==undefined) cur[k]=p[k]; }); if(p.stock_max!==undefined){ if(p.stock_max>0&&cur.stock_left===0) cur.stock_left=p.stock_max; if(p.stock_max===0) cur.stock_left=0; } } } else { pr.push({id:dCode('P').toLowerCase(),nombre:p.nombre,emoji:p.emoji||'🎁',tamano:p.tamano||'mediano',peso:p.peso==null?10:p.peso,stock_max:p.stock_max||0,stock_left:p.stock_max||0,activo:true,orden:pr.length}); } dSave(D_PRE,pr); return await this.adminGet(); },
     async premioDel(id){ dSave(D_PRE,dLoad(D_PRE,[]).filter(x=>x.id!==id)); return await this.adminGet(); },
@@ -470,17 +480,17 @@
     async jugar(code){ dReset(); const ts=dLoad(D_TKT,[]); const t=ts.find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; if(t.jugadas_usadas>=t.jugadas_total) return {error:'SIN_JUGADAS_RESTANTES'};
       const c=dCfg(); const all=dLoad(D_PRE,[]); const avail=all.filter(p=>p.activo!==false&&(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0));
       const i=t.jugadas_usadas; const rest=t.jugadas_total-(t.jugadas_usadas+1);
-      const winPrize=(pz)=>{ if(pz.stock_max>0){ pz.stock_left=Math.max(0,pz.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:pz.nombre,emoji:pz.emoji,ganado_en:Date.now(),entregado:false}); dSave(D_WIN,w); return {win:true,premio:pz.nombre,emoji:pz.emoji,codigo:cc,require_code:c.require_code,restantes:rest}; };
-      if(t.premio_forzado){ const fz=all.find(x=>x.id===t.premio_forzado); t.jugadas_usadas++; t.premio_forzado=null; dSave(D_TKT,ts); if(fz&&(fz.stock_max===0||fz.stock_left>0)) return winPrize(fz); return {win:false,label:c.no_premio_label,restantes:rest}; }
+      const winPrize=(pz)=>{ if(pz.stock_max>0){ pz.stock_left=Math.max(0,pz.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:pz.nombre,emoji:pz.emoji,ganado_en:Date.now(),entregado:false}); dSave(D_WIN,w); return {win:true,premio:pz.nombre,emoji:pz.emoji,codigo:cc,require_code:c.require_code,restantes:rest}; }; const tryConsol=()=>{ if(c.premio_consolacion){ const cp=all.find(x=>x.id===c.premio_consolacion); if(cp&&cp.activo!==false&&(cp.stock_max===0||cp.stock_left>0)) return winPrize(cp); } return {win:false,label:c.no_premio_label,restantes:rest}; };
+      if(t.premio_forzado){ const fz=all.find(x=>x.id===t.premio_forzado); t.jugadas_usadas++; t.premio_forzado=null; dSave(D_TKT,ts); if(fz&&(fz.stock_max===0||fz.stock_left>0)) return winPrize(fz); return tryConsol(); }
       const nv=(c.niveles&&(c.niveles[t.nivel||'normal']||c.niveles.normal))||{pesos:{grande:5,mediano:20,chico:50,none:25}}; const pe=nv.pesos||{};
       let wg=+pe.grande||0,wm=+pe.mediano||0,wc=+pe.chico||0,wn=+pe.none||0;
       if(c.decay_on!==false&&i>0){ const d=Math.pow(c.decay==null?0.5:c.decay,i); wg*=d; wm*=d; }
       const has=tm=>avail.some(p=>(p.tamano||'mediano')===tm); if(!has('grande'))wg=0; if(!has('mediano'))wm=0; if(!has('chico'))wc=0;
       t.jugadas_usadas++; dSave(D_TKT,ts);
-      let tot=wg+wm+wc+wn; if(tot<=0) return {win:false,label:c.no_premio_label,restantes:rest};
+      let tot=wg+wm+wc+wn; if(tot<=0) return tryConsol();
       let r=Math.random()*tot,cat=null; if(r<wg)cat='grande'; else if(r<wg+wm)cat='mediano'; else if(r<wg+wm+wc)cat='chico'; else cat=null;
-      if(!cat) return {win:false,label:c.no_premio_label,restantes:rest};
-      const pool=avail.filter(p=>(p.tamano||'mediano')===cat); let tt=pool.reduce((a,p)=>a+(+p.peso||0),0); if(tt<=0) return {win:false,label:c.no_premio_label,restantes:rest};
+      if(!cat) return tryConsol();
+      const pool=avail.filter(p=>(p.tamano||'mediano')===cat); let tt=pool.reduce((a,p)=>a+(+p.peso||0),0); if(tt<=0) return tryConsol();
       r=Math.random()*tt; let acc=0,chosen=null; for(const p of pool){ acc+=(+p.peso||0); if(r<acc){ chosen=p; break; } } if(!chosen) chosen=pool[pool.length-1];
       return winPrize(chosen); },
     async canjeConsultar(pin,code){ if(!(await this.cajaPinOk(pin))) return {error:'PIN_INCORRECTO'}; const g=dLoad(D_WIN,[]).find(x=>x.codigo===String(code).toUpperCase()); if(!g) return {error:'NO_EXISTE'}; return {codigo:g.codigo,premio:g.premio_nombre,emoji:g.emoji,ganado_en:g.ganado_en,entregado:g.entregado,entregado_en:g.entregado_en}; },
@@ -510,13 +520,28 @@
   function sndLose(){ const a=AC(); if(!a) return; beep(440,0.18,'sine',0.15,a.currentTime); beep(329.63,0.3,'sine',0.15,a.currentTime+0.16); }
 
   /* ─── vista de la ruleta: gajos IGUALES (el sorteo va por detrás) ─── */
+  const WHEEL_NONE_COLOR='#c9b583';
+  function wheelPrizes(){
+    return premios.filter(p=>(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0))
+      .map((p,i)=>({id:p.id,name:p.nombre,emoji:p.emoji||'🎁',color:PALETTE[i%PALETTE.length]}));
+  }
   function buildWheelView(){
-    const prizes=premios.filter(p=>(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0)).map(p=>({type:'prize',name:p.nombre,emoji:p.emoji||'🎁'}));
-    if(!prizes.length) return [{type:'none',label:cfg.no_premio_label||'¡Suerte!',emoji:'🍀'}];
-    const target=Math.max(6, prizes.length*2); const fillers=Math.max(1, target-prizes.length);
-    const out=[]; let pi=0, fi=0;
-    while(pi<prizes.length || fi<fillers){ if(pi<prizes.length) out.push(prizes[pi++]); if(fi<fillers){ out.push({type:'none',label:cfg.no_premio_label||'¡Suerte!',emoji:'🍀'}); fi++; } }
+    const ps=wheelPrizes();
+    if(!ps.length) return [{type:'none',name:'',color:WHEEL_NONE_COLOR}];
+    const copies=Math.max(1, Math.round(18/(ps.length+1)));
+    const out=[];
+    for(let c=0;c<copies;c++){
+      ps.forEach(pc=>out.push({type:'prize',name:pc.name,color:pc.color}));
+      out.push({type:'none',name:'',color:WHEEL_NONE_COLOR});
+    }
     return out;
+  }
+  function renderWheelLegend(){
+    const el=document.getElementById('wheel-legend'); if(!el) return;
+    const ps=wheelPrizes();
+    el.innerHTML = ps.length
+      ? ps.map(p=>'<div class="lg-item"><span class="lg-dot" style="background:'+p.color+'"></span><span class="lg-tx">'+esc(p.emoji||'')+' '+esc(p.name)+'</span></div>').join('')
+      : '<div class="lg-item" style="color:var(--text-soft)">Sin premios configurados</div>';
   }
 
   const cc=$('#confetti'),cx=cc.getContext('2d'); let parts=[],raf=null;
@@ -526,7 +551,7 @@
   (function(){ const box=$('#balloons'); for(let i=0;i<7;i++){ const b=document.createElement('div'); b.className='balloon'; b.style.left=(Math.random()*96)+'%'; b.style.background=PALETTE[i%PALETTE.length]; b.style.animationDuration=(16+Math.random()*14)+'s'; b.style.animationDelay=(-Math.random()*20)+'s'; const w=34+Math.random()*26; b.style.width=w+'px'; b.style.height=(w*1.25)+'px'; box.appendChild(b); } })();
 
   const wheel=$('#wheel'),wx=wheel.getContext('2d'); let wheelRot=0,spinning=false,wheelSegs=[];
-  function drawWheel(){ wheelSegs=buildWheelView(); const segs=wheelSegs, N=segs.length, R=wheel.width/2; wx.clearRect(0,0,wheel.width,wheel.height); if(!N){ return; } const arc=2*Math.PI/N; let ang=-Math.PI/2; segs.forEach((s,i)=>{ wx.beginPath(); wx.moveTo(R,R); wx.arc(R,R,R-6,ang,ang+arc); wx.closePath(); wx.fillStyle=s.type==='none'?'#c9b583':PALETTE[i%PALETTE.length]; wx.fill(); wx.strokeStyle='rgba(255,255,255,.9)'; wx.lineWidth=3; wx.stroke(); wx.save(); wx.translate(R,R); wx.rotate(ang+arc/2); wx.textAlign='right'; wx.textBaseline='middle'; wx.fillStyle='#fff'; wx.font='38px serif'; wx.fillText(s.emoji,R-28,-14); wx.font='bold 19px Playfair Display,serif'; let l=(s.type==='none')?s.label:s.name; if(l.length>15) l=l.slice(0,14)+'…'; wx.fillText(l,R-20,16); wx.restore(); ang+=arc; }); }
+  function drawWheel(){ wheelSegs=buildWheelView(); const segs=wheelSegs, N=segs.length, R=wheel.width/2; wx.clearRect(0,0,wheel.width,wheel.height); if(!N){ return; } const arc=2*Math.PI/N; let ang=-Math.PI/2; segs.forEach((s)=>{ wx.beginPath(); wx.moveTo(R,R); wx.arc(R,R,R-6,ang,ang+arc); wx.closePath(); wx.fillStyle=s.color||'#ccc'; wx.fill(); wx.strokeStyle='rgba(255,255,255,.95)'; wx.lineWidth=4; wx.stroke(); ang+=arc; }); renderWheelLegend(); }
   async function spin(){
     if(spinning) return; if(!ticket||ticket.restantes<=0){ toast('No te quedan jugadas'); return; }
     const segs=wheelSegs; if(!segs||!segs.length){ toast('No hay premios configurados'); return; }
@@ -758,7 +783,7 @@
   async function addPrize(i){ if(aPremios.some(p=>p.nombre===i.name)){ toast('Ya está en premios'); return; } try{ const d=await STORE.premioUpsert({nombre:i.name,emoji:EMOJIS[aPremios.length%EMOJIS.length],peso:10,stock_max:0}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast(i.name+' agregado'); }catch(e){ toast(errMsg(e),true); } }
 
   function queueUpsert(p){ clearTimeout(p._t); p._t=setTimeout(async()=>{ try{ const d=await STORE.premioUpsert({id:p.id,emoji:p.emoji,tamano:p.tamano,peso:p.peso,stock_max:p.stock_max}); aCfg=d.config; aPremios=d.premios||[]; updateOdds(); }catch(e){ toast(errMsg(e),true); } },500); }
-  function renderPrizes(){ const box=$('#pz-list'); box.innerHTML=''; if(!aPremios.length) box.innerHTML='<div class="empty">Sin premios. Agrégalos arriba con +.</div>'; aPremios.forEach(p=>{ const row=document.createElement('div'); row.className='pz'; row.innerHTML='<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2"><div class="pz-name" title="'+esc(p.nombre)+'">'+esc(p.nombre)+'</div><select class="pz-t">'+['chico','mediano','grande'].map(function(tm){return '<option value="'+tm+'"'+(((p.tamano||'mediano')===tm)?' selected':'')+'>'+({chico:'🟢',mediano:'🟡',grande:'🔴'}[tm])+' '+tm+'</option>';}).join('')+'</select><input class="pz-w" type="number" min="0" value="'+p.peso+'"><input class="pz-s" type="number" min="0" value="'+p.stock_max+'"><div class="pz-odds" data-id="'+p.id+'">—</div><button class="pz-del">✕</button>'; row.querySelector('.pz-emoji').oninput=e=>{ p.emoji=e.target.value||'🎁'; queueUpsert(p); }; row.querySelector('.pz-t').onchange=e=>{ p.tamano=e.target.value; queueUpsert(p); updateOdds(); }; row.querySelector('.pz-w').oninput=e=>{ p.peso=Math.max(0,+e.target.value||0); updateOdds(); queueUpsert(p); }; row.querySelector('.pz-s').oninput=e=>{ p.stock_max=Math.max(0,parseInt(e.target.value,10)||0); queueUpsert(p); }; row.querySelector('.pz-del').onclick=async()=>{ if(confirm('¿Quitar "'+p.nombre+'"?')){ try{ const d=await STORE.premioDel(p.id); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); }catch(e){ toast(errMsg(e),true); } } }; box.appendChild(row); }); $('#pz-count').textContent=aPremios.length+' premio(s)'; $('#np-label').value=aCfg.no_premio_label||''; $('#np-weight').value=aCfg.no_premio_peso||0; updateOdds(); }
+  function renderPrizes(){ const box=$('#pz-list'); box.innerHTML=''; if(!aPremios.length) box.innerHTML='<div class="empty">Sin premios. Agrégalos arriba con +.</div>'; aPremios.forEach(p=>{ const row=document.createElement('div'); row.className='pz'; row.innerHTML='<input class="pz-emoji" value="'+esc(p.emoji||'🎁')+'" maxlength="2"><div class="pz-name" title="'+esc(p.nombre)+'">'+esc(p.nombre)+'</div><select class="pz-t">'+['chico','mediano','grande'].map(function(tm){return '<option value="'+tm+'"'+(((p.tamano||'mediano')===tm)?' selected':'')+'>'+({chico:'🟢',mediano:'🟡',grande:'🔴'}[tm])+' '+tm+'</option>';}).join('')+'</select><input class="pz-w" type="number" min="0" value="'+p.peso+'"><input class="pz-s" type="number" min="0" value="'+p.stock_max+'"><div class="pz-odds" data-id="'+p.id+'">—</div><button class="pz-del">✕</button>'; row.querySelector('.pz-emoji').oninput=e=>{ p.emoji=e.target.value||'🎁'; queueUpsert(p); }; row.querySelector('.pz-t').onchange=e=>{ p.tamano=e.target.value; queueUpsert(p); updateOdds(); }; row.querySelector('.pz-w').oninput=e=>{ p.peso=Math.max(0,+e.target.value||0); updateOdds(); queueUpsert(p); }; row.querySelector('.pz-s').oninput=e=>{ p.stock_max=Math.max(0,parseInt(e.target.value,10)||0); queueUpsert(p); }; row.querySelector('.pz-del').onclick=async()=>{ if(confirm('¿Quitar "'+p.nombre+'"?')){ try{ const d=await STORE.premioDel(p.id); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); }catch(e){ toast(errMsg(e),true); } } }; box.appendChild(row); }); $('#pz-count').textContent=aPremios.length+' premio(s)'; $('#np-label').value=aCfg.no_premio_label||''; $('#np-weight').value=aCfg.no_premio_peso||0; updateOdds(); fillConsolOptions(); }
   $('#np-label').addEventListener('input',e=>{ aCfg.no_premio_label=e.target.value; queueCfg(); });
   $('#np-weight').addEventListener('input',e=>{ aCfg.no_premio_peso=Math.max(0,+e.target.value||0); updateOdds(); queueCfg(); });
   function nivelPesos(k){ const nv=(aCfg.niveles&&(aCfg.niveles[k]||aCfg.niveles.normal))||{pesos:{grande:5,mediano:20,chico:50,none:25}}; return nv.pesos||{}; }
@@ -780,15 +805,18 @@
   function gatherTramos(){ const out=[]; document.querySelectorAll('#tr-body tr').forEach(r=>{ const mn=r.querySelector('.tr-min'), j=r.querySelector('.tr-j'); if(!mn||!j) return; const m=Math.max(0,+mn.value||0), jj=Math.max(1,parseInt(j.value,10)||1); out.push({min:m,jugadas:jj}); }); out.sort((a,b)=>a.min-b.min); return out; }
   let cfgT=null; function queueCfg(){ clearTimeout(cfgT); cfgT=setTimeout(saveSettings,700); }
 
-  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); $('#set-decay').checked=aCfg.decay_on!==false; $('#set-decayf').value=(aCfg.decay==null?0.5:aCfg.decay); renderNiveles(); renderTramos(); }
-  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles(),tramos:gatherTramos()}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
+  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); $('#set-decay').checked=aCfg.decay_on!==false; $('#set-decayf').value=(aCfg.decay==null?0.5:aCfg.decay); renderNiveles(); renderTramos(); fillConsolOptions(); }
+  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles(),tramos:gatherTramos(),premio_consolacion:(document.getElementById('set-consol')||{}).value||''}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
   $('#set-save').onclick=saveSettings;
+  function fillConsolOptions(){ const sl=document.getElementById('set-consol'); if(!sl) return; const cur=aCfg.premio_consolacion||''; sl.innerHTML='<option value="">— Ninguno —</option>'+(aPremios||[]).map(p=>'<option value="'+p.id+'">'+esc(p.emoji||'🎁')+' '+esc(p.nombre)+'</option>').join(''); sl.value=cur; }
+  $('#set-consol').addEventListener('change',()=>{ aCfg.premio_consolacion=$('#set-consol').value||''; queueCfg(); });
   $$('#mech-opts input').forEach(r=>r.addEventListener('change',()=>{ $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===r.value)); queueCfg(); }));
   $$('#modo-opts input').forEach(r=>r.addEventListener('change',()=>{ setMode(r.value); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); if(r.value==='nube'&&!HAS_DON){ var _d=(window.__scriptErrs&&window.__scriptErrs.length)?window.__scriptErrs.join('\n'):'(sin detalle - posible iOS muy antiguo)'; alert('⚠️ La nube no cargó en este dispositivo.\n\nDetalle técnico:\n'+_d+'\n\nMándame una foto de este mensaje.'); return; } toast('Modo: '+(MODE==='nube'?'Nube':'Demo')+'. Vuelve a entrar al panel.'); STORE.logout&&STORE.logout(); $('#admin').classList.remove('on'); }));
 
   let winCache=[];
-  async function renderWinners(){ let w=[]; try{ w=await STORE.ganadores()||[]; }catch(e){ toast(errMsg(e),true); } const entregados=w.filter(x=>x.entregado).length,today=new Date().toDateString(),hoy=w.filter(x=>new Date(x.ganado_en).toDateString()===today).length; $('#win-stat').innerHTML='<div class="ws"><div class="n">'+w.length+'</div><div class="l">Ganados</div></div><div class="ws"><div class="n">'+hoy+'</div><div class="l">Hoy</div></div><div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div><div class="ws"><div class="n">'+(w.length-entregados)+'</div><div class="l">Pendientes</div></div>'; const tb=$('#win-table'); if(!w.length){ tb.innerHTML='<div class="empty">Sin ganadores aún.</div>'; winCache=[]; return; } winCache=w; tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>'+w.slice(0,300).map(x=>'<tr><td class="code">'+esc(x.codigo)+'</td><td>'+esc(x.emoji||'')+' '+esc(x.premio_nombre)+'</td><td>'+esc(fechaHora(x.ganado_en))+'</td><td>'+(x.entregado?'<span style="color:var(--f5)">✅</span>':'<span style="color:var(--text-soft)">⏳</span>')+'</td></tr>').join('')+'</tbody></table>'; }
+  async function renderWinners(){ let w=[]; try{ w=await STORE.ganadores()||[]; }catch(e){ toast(errMsg(e),true); } const entregados=w.filter(x=>x.entregado).length,today=new Date().toDateString(),hoy=w.filter(x=>new Date(x.ganado_en).toDateString()===today).length; $('#win-stat').innerHTML='<div class="ws"><div class="n">'+w.length+'</div><div class="l">Ganados</div></div><div class="ws"><div class="n">'+hoy+'</div><div class="l">Hoy</div></div><div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div><div class="ws"><div class="n">'+(w.length-entregados)+'</div><div class="l">Pendientes</div></div>'; const tb=$('#win-table'); if(!w.length){ tb.innerHTML='<div class="empty">Sin ganadores aún.</div>'; winCache=[]; return; } winCache=w; tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>'+w.slice(0,300).map(x=>'<tr><td class="code">'+esc(x.codigo)+'</td><td>'+esc(x.emoji||'')+' '+esc(x.premio_nombre)+'</td><td>'+esc(fechaHora(x.ganado_en))+'</td><td>'+(x.entregado?'<span style="color:var(--f5)">✅</span>':'<span style="color:var(--text-soft)">⏳</span>')+'</td><td><button class="win-del" data-code="'+esc(x.codigo)+'" style="background:rgba(165,72,47,.14);color:var(--danger);border-radius:7px;font-weight:700;padding:3px 8px">✕</button></td></tr>').join('')+'</tbody></table>'; tb.querySelectorAll('.win-del').forEach(function(b){ b.onclick=async function(){ if(confirm('¿Borrar el código '+b.dataset.code+'?')){ try{ await STORE.ganadorDel(b.dataset.code); renderWinners(); }catch(e){ toast(errMsg(e),true); } } }; }); }
   $('#win-reload').onclick=renderWinners;
+  $('#win-clear').onclick=async()=>{ if(confirm('¿Borrar TODOS los códigos de ganadores? (para limpiar pruebas)')){ try{ await STORE.ganadoresClear(); toast('Ganadores borrados'); renderWinners(); }catch(e){ toast(errMsg(e),true); } } };
   $('#win-export').onclick=()=>{ if(!winCache.length){ toast('Sin datos'); return; } const csv='Codigo,Premio,Fecha,Estado\n'+winCache.map(w=>'"'+w.codigo+'","'+String(w.premio_nombre).replace(/"/g,'""')+'","'+fechaHora(w.ganado_en)+'","'+(w.entregado?'Entregado':'Pendiente')+'"').join('\n'); const b=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 
     (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const pr=params.get('premio'); if(pr){ showPremioPage(pr); return; } const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
