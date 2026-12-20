@@ -202,6 +202,10 @@
   .emit-out .big-code{font-family:var(--display); font-weight:800; font-size:2rem; color:var(--gold-dark); letter-spacing:.1em}
   .emit-out .qr{width:160px; height:160px; margin:10px auto; background:#fff; padding:8px; border:1px solid var(--line); border-radius:10px}
   .emit-out .qr svg{width:100%; height:100%}
+  .tyc{margin-top:14px;text-align:left;background:rgba(94,79,48,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .tyc .tyc-t{font-family:var(--display);font-size:.8rem;color:var(--gold-dark);margin-bottom:4px}
+  .tyc ul{margin:0;padding-left:16px}
+  .tyc li{font-size:.72rem;color:var(--text-soft);margin:2px 0;line-height:1.3}
   .menu-pop{position:fixed; top:0; left:0; right:0; bottom:0; z-index:115; background:rgba(58,48,32,.5); display:none; align-items:center; justify-content:center; padding:20px}
   .menu-pop.on{display:flex}
   .menu-pop .mp{background:var(--white); border-radius:18px; padding:14px; width:100%; max-width:280px}
@@ -379,6 +383,7 @@
       </div>
       <div class="fld"><label class="toggle"><input id="set-code" type="checkbox"> Generar código de canje al ganar</label></div>
       <div class="fld"><label class="toggle"><input id="set-reset" type="checkbox"> Reiniciar existencias cada día</label></div>
+      <div class="fld"><label>📜 Términos y condiciones (una por línea)</label><textarea id="set-terminos" rows="6" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.88rem;font-family:inherit;resize:vertical"></textarea><div style="font-size:.72rem;color:var(--text-soft);margin-top:4px">Se muestran al ganar y en la página del premio. Vacío = usa las de por defecto.</div></div>
       <div class="adm-actions"><button class="primary" id="set-save">Guardar ajustes</button></div>
       <div class="fld"><label>Niveles de premio (pesos por tamaño)</label>
         <table class="wins"><thead><tr><th>Nivel</th><th>🔴 Grande</th><th>🟡 Mediano</th><th>🟢 Chico</th><th>Sin premio</th></tr></thead><tbody id="niv-body"></tbody></table>
@@ -411,9 +416,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=11"></script>
-<script src="cotizador-data.js?v=11"></script>
-<script src="donativos-comun.js?v=11"></script>
+<script src="vendor/qrcode.js?v=12"></script>
+<script src="cotizador-data.js?v=12"></script>
+<script src="donativos-comun.js?v=12"></script>
 <script>
 (function(){
   "use strict";
@@ -468,6 +473,7 @@
   const D_CFG='mozza_tombola_cfg',D_PRE='mozza_tombola_premios',D_TKT='mozza_tombola_tickets',D_WIN='mozza_tombola_winners',D_PIN='mozza_tombola_cajapin',D_ADM='mozza_tombola_admpin';
   function dLoad(k,def){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):def; }catch(e){ return def; } }
   function dSave(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function demoRestock(ids){ if(!ids||!ids.length) return; const pr=dLoad(D_PRE,[]); ids.forEach(id=>{ const p=pr.find(x=>x.id===id); if(p&&p.stock_max>0) p.stock_left=Math.min(p.stock_max,(p.stock_left||0)+1); }); dSave(D_PRE,pr); }
   function dCfg(){ return Object.assign({titulo:'¡Mozzafiato cumple 8 años!',subtitulo:'Gira, gana y celebra con nosotros',mecanica:'ambas',require_code:true,reset_diario:true,regla_monto:100,regla_tope:0,no_premio_peso:35,no_premio_label:'¡Sigue participando!',last_reset:'',decay_on:true,decay:0.5,tramos:[{min:100,jugadas:1},{min:250,jugadas:2},{min:450,jugadas:3},{min:700,jugadas:4},{min:1000,jugadas:5}],niveles:{normal:{label:'Normal',pesos:{grande:5,mediano:20,chico:50,none:25}},vip:{label:'VIP',pesos:{grande:25,mediano:40,chico:25,none:10}},premium:{label:'Premium',pesos:{grande:55,mediano:30,chico:15,none:0}}}},dLoad(D_CFG,{})); }
   function dCode(pfx){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return pfx+'-'+s; }
   function dReset(){ const c=dCfg(); const today=new Date().toDateString(); if(c.reset_diario&&c.last_reset!==today){ const pr=dLoad(D_PRE,[]); pr.forEach(p=>{ if(p.stock_max>0) p.stock_left=p.stock_max; }); dSave(D_PRE,pr); c.last_reset=today; dSave(D_CFG,c); } }
@@ -475,9 +481,9 @@
     async configGet(){ dReset(); return {config:dCfg(),premios:dLoad(D_PRE,[]).filter(p=>p.activo!==false)}; },
     async adminGet(){ dReset(); const w=dLoad(D_WIN,[]); return {config:dCfg(),premios:dLoad(D_PRE,[]),stats:{ganados:w.length,entregados:w.filter(x=>x.entregado).length,hoy:w.filter(x=>new Date(x.ganado_en).toDateString()===new Date().toDateString()).length,tickets:dLoad(D_TKT,[]).length}}; },
     async ganadores(){ return dLoad(D_WIN,[]); },
-    async ganadorDel(codigo){ dSave(D_WIN, dLoad(D_WIN,[]).filter(x=>x.codigo!==String(codigo).toUpperCase())); return {ok:true}; },
-    async ganadoresClear(){ dSave(D_WIN,[]); return {ok:true}; },
-    async ganadoresDelMany(codigos){ const set=new Set((codigos||[]).map(x=>String(x).toUpperCase())); dSave(D_WIN, dLoad(D_WIN,[]).filter(x=>!set.has(x.codigo))); return {ok:true}; },
+    async ganadorDel(codigo){ const cc=String(codigo).toUpperCase(); const w=dLoad(D_WIN,[]); const g=w.find(x=>x.codigo===cc); if(g&&g.premio_id) demoRestock([g.premio_id]); dSave(D_WIN, w.filter(x=>x.codigo!==cc)); return {ok:true}; },
+    async ganadoresClear(){ const pr=dLoad(D_PRE,[]); pr.forEach(p=>{ if(p.stock_max>0) p.stock_left=p.stock_max; }); dSave(D_PRE,pr); dSave(D_WIN,[]); return {ok:true}; },
+    async ganadoresDelMany(codigos){ const set=new Set((codigos||[]).map(x=>String(x).toUpperCase())); const w=dLoad(D_WIN,[]); demoRestock(w.filter(x=>set.has(x.codigo)&&x.premio_id).map(x=>x.premio_id)); dSave(D_WIN, w.filter(x=>!set.has(x.codigo))); return {ok:true}; },
     async configSet(p){ const c=dCfg(); Object.keys(p).forEach(k=>{ if(p[k]!==undefined&&p[k]!==null) c[k]=p[k]; }); dSave(D_CFG,c); return await this.adminGet(); },
     async premioUpsert(p){ const pr=dLoad(D_PRE,[]); if(p.id){ const i=pr.findIndex(x=>x.id===p.id); if(i>=0){ const cur=pr[i]; Object.keys(p).forEach(k=>{ if(p[k]!==undefined) cur[k]=p[k]; }); if(p.stock_max!==undefined){ if(p.stock_max>0&&cur.stock_left===0) cur.stock_left=p.stock_max; if(p.stock_max===0) cur.stock_left=0; } } } else { pr.push({id:dCode('P').toLowerCase(),nombre:p.nombre,emoji:p.emoji||'🎁',tamano:p.tamano||'mediano',peso:p.peso==null?10:p.peso,stock_max:p.stock_max||0,stock_left:p.stock_max||0,activo:true,orden:pr.length}); } dSave(D_PRE,pr); return await this.adminGet(); },
     async premioDel(id){ dSave(D_PRE,dLoad(D_PRE,[]).filter(x=>x.id!==id)); return await this.adminGet(); },
@@ -488,7 +494,7 @@
     async jugar(code){ dReset(); const ts=dLoad(D_TKT,[]); const t=ts.find(x=>x.codigo===String(code).toUpperCase()); if(!t) return {error:'TICKET_NO_EXISTE'}; if(t.jugadas_usadas>=t.jugadas_total) return {error:'SIN_JUGADAS_RESTANTES'};
       const c=dCfg(); const all=dLoad(D_PRE,[]); const avail=all.filter(p=>p.activo!==false&&(+p.peso||0)>0&&(p.stock_max===0||p.stock_left>0));
       const i=t.jugadas_usadas; const rest=t.jugadas_total-(t.jugadas_usadas+1);
-      const winPrize=(pz)=>{ if(pz.stock_max>0){ pz.stock_left=Math.max(0,pz.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:pz.nombre,emoji:pz.emoji,ganado_en:Date.now(),entregado:false,ticket:t.codigo}); dSave(D_WIN,w); return {win:true,premio:pz.nombre,emoji:pz.emoji,codigo:cc,require_code:c.require_code,restantes:rest}; }; const tryConsol=()=>{ if(c.premio_consolacion){ const cp=all.find(x=>x.id===c.premio_consolacion); if(cp&&cp.activo!==false&&(cp.stock_max===0||cp.stock_left>0)){ if(cp.stock_max>0){ cp.stock_left=Math.max(0,cp.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:cp.nombre,emoji:cp.emoji,ganado_en:Date.now(),entregado:false,ticket:t.codigo,consolacion:true}); dSave(D_WIN,w); return {win:true,premio:cp.nombre,emoji:cp.emoji,consolacion:true,restantes:rest}; } } return {win:false,label:c.no_premio_label,restantes:rest}; };
+      const winPrize=(pz)=>{ if(pz.stock_max>0){ pz.stock_left=Math.max(0,pz.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:pz.nombre,emoji:pz.emoji,ganado_en:Date.now(),entregado:false,ticket:t.codigo,premio_id:pz.id}); dSave(D_WIN,w); return {win:true,premio:pz.nombre,emoji:pz.emoji,codigo:cc,require_code:c.require_code,restantes:rest}; }; const tryConsol=()=>{ if(c.premio_consolacion){ const cp=all.find(x=>x.id===c.premio_consolacion); if(cp&&cp.activo!==false&&(cp.stock_max===0||cp.stock_left>0)){ if(cp.stock_max>0){ cp.stock_left=Math.max(0,cp.stock_left-1); dSave(D_PRE,all); } const cc=dCode('MZ8'); const w=dLoad(D_WIN,[]); w.unshift({codigo:cc,premio_nombre:cp.nombre,emoji:cp.emoji,ganado_en:Date.now(),entregado:false,ticket:t.codigo,consolacion:true,premio_id:cp.id}); dSave(D_WIN,w); return {win:true,premio:cp.nombre,emoji:cp.emoji,consolacion:true,restantes:rest}; } } return {win:false,label:c.no_premio_label,restantes:rest}; };
       if(t.premio_forzado){ const fz=all.find(x=>x.id===t.premio_forzado); t.jugadas_usadas++; t.premio_forzado=null; dSave(D_TKT,ts); if(fz&&(fz.stock_max===0||fz.stock_left>0)) return winPrize(fz); return tryConsol(); }
       const nv=(c.niveles&&(c.niveles[t.nivel||'normal']||c.niveles.normal))||{pesos:{grande:5,mediano:20,chico:50,none:25}}; const pe=nv.pesos||{};
       let wg=+pe.grande||0,wm=+pe.mediano||0,wc=+pe.chico||0,wn=+pe.none||0;
@@ -601,6 +607,8 @@
   sc.addEventListener('mousedown',scStart); sc.addEventListener('mousemove',scMove); addEventListener('mouseup',scEnd);
   sc.addEventListener('touchstart',scStart,{passive:false}); sc.addEventListener('touchmove',scMove,{passive:false}); sc.addEventListener('touchend',scEnd);
 
+  const T_DEFAULT='Alimentos y bebidas: solo para consumir en el establecimiento.\nPromoción válida solo durante diciembre.\nCada código se canjea una sola vez.\nNo canjeable por efectivo ni acumulable con otras promociones.\nSujeto a disponibilidad de existencias.\nPresenta tu código en caja para canjear.';
+  function terminosHtml(){ var t=(cfg&&cfg.terminos!=null&&String(cfg.terminos).trim()!=='')?cfg.terminos:T_DEFAULT; var items=String(t).split(/\n+/).map(function(x){return x.trim();}).filter(Boolean); if(!items.length) return ''; return '<div class="tyc"><div class="tyc-t">Términos y condiciones</div><ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'; }
   function showResult(res, phoneMode){
     blurKb();
     const card=$('#ov-card');
@@ -624,7 +632,7 @@
       } else {
         h+='<div class="ov-msg">¡Gracias por celebrar nuestros 8 años contigo!</div><div class="ov-actions"><button class="btn-big" id="ov-again" style="flex:1">Seguir jugando</button></div>';
       }
-      card.innerHTML=h;
+      h+=terminosHtml(); card.innerHTML=h;
       if($('#fel-share')) $('#fel-share').onclick=()=>compartirFelicitacion(res);
       if($('#fel-fb')) $('#fel-fb').onclick=()=>{ try{ STORE.marcarCompartido(res.codigo); }catch(e){} if(!FB_PAGE){ toast('Falta el Facebook de Mozzafiato'); return; } window.open(FB_PAGE,'_blank','noopener'); };
       if($('#fel-canje')) $('#fel-canje').onclick=()=>compartirCanje(res);
@@ -815,8 +823,8 @@
   function gatherTramos(){ const out=[]; document.querySelectorAll('#tr-body tr').forEach(r=>{ const mn=r.querySelector('.tr-min'), j=r.querySelector('.tr-j'); if(!mn||!j) return; const m=Math.max(0,+mn.value||0), jj=Math.max(1,parseInt(j.value,10)||1); out.push({min:m,jugadas:jj}); }); out.sort((a,b)=>a.min-b.min); return out; }
   let cfgT=null; function queueCfg(){ clearTimeout(cfgT); cfgT=setTimeout(saveSettings,700); }
 
-  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); $('#set-decay').checked=aCfg.decay_on!==false; $('#set-decayf').value=(aCfg.decay==null?0.5:aCfg.decay); renderNiveles(); renderTramos(); fillConsolOptions(); }
-  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles(),tramos:gatherTramos(),premio_consolacion:(document.getElementById('set-consol')||{}).value||''}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
+  function fillSettings(){ $('#set-title').value=aCfg.titulo||''; $('#set-sub').value=aCfg.subtitulo||''; $('#set-monto').value=aCfg.regla_monto||0; $('#set-tope').value=aCfg.regla_tope||0; $('#set-code').checked=aCfg.require_code!==false; $('#set-reset').checked=aCfg.reset_diario!==false; $$('#mech-opts input').forEach(r=>r.checked=(r.value===aCfg.mecanica)); $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===aCfg.mecanica)); $$('#modo-opts input').forEach(r=>r.checked=(r.value===MODE)); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); $('#set-decay').checked=aCfg.decay_on!==false; $('#set-decayf').value=(aCfg.decay==null?0.5:aCfg.decay); renderNiveles(); renderTramos(); fillConsolOptions(); $('#set-terminos').value=aCfg.terminos||''; }
+  async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles(),tramos:gatherTramos(),premio_consolacion:(document.getElementById('set-consol')||{}).value||'',terminos:(document.getElementById('set-terminos')||{}).value||''}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
   $('#set-save').onclick=saveSettings;
   function fillConsolOptions(){ const sl=document.getElementById('set-consol'); if(!sl) return; const cur=aCfg.premio_consolacion||''; sl.innerHTML='<option value="">— Ninguno —</option>'+(aPremios||[]).map(p=>'<option value="'+p.id+'">'+esc(p.emoji||'🎁')+' '+esc(p.nombre)+'</option>').join(''); sl.value=cur; }
   $('#set-consol').addEventListener('change',()=>{ aCfg.premio_consolacion=$('#set-consol').value||''; queueCfg(); });
