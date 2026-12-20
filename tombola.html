@@ -416,9 +416,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=13"></script>
-<script src="cotizador-data.js?v=13"></script>
-<script src="donativos-comun.js?v=13"></script>
+<script src="vendor/qrcode.js?v=14"></script>
+<script src="cotizador-data.js?v=14"></script>
+<script src="donativos-comun.js?v=14"></script>
 <script>
 (function(){
   "use strict";
@@ -736,7 +736,7 @@
   $('#caja-pin-btn').onclick=async function(){ const v=$('#caja-pin').value.trim(); if(!v) return; this.disabled=true; $('#caja-pin-err').textContent=''; try{ const ok=await STORE.cajaPinOk(v); if(!ok){ $('#caja-pin-err').textContent='PIN incorrecto'; } else { cajaPin=v; try{ localStorage.setItem('mozza_tombola_cajapin_ok',v); }catch(e){} $('#caja-gate').classList.remove('on'); openCaja(); } }catch(e){ $('#caja-pin-err').textContent=errMsg(e); } this.disabled=false; };
   $('#caja-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#caja-pin-btn').click(); });
   $('#caja-salir').onclick=()=>{ if(confirm('¿Cerrar la caja en este equipo?')){ cajaPin=null; try{ localStorage.removeItem('mozza_tombola_cajapin_ok'); }catch(e){} $('#caja').classList.remove('on'); } };
-  async function openCaja(){ blurKb(); $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
+  async function openCaja(){ blurKb(); $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; var _ks=(Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']); _ks.sort(function(a,b){ return (a==='normal'?-1:(b==='normal'?1:0)); }); _ks.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); if([].slice.call(ns.options).some(function(o){return o.value==='normal';})) ns.value='normal'; const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
   $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null),($('#emit-nombre').value||null),($('#emit-wa').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { lastEmit={codigo:r.codigo,jugadas:r.jugadas}; $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'+(r.nombre?(' · '+r.nombre):''); $('#emit-qr').innerHTML=qrSvg(playUrl(r.codigo)); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; $('#emit-nombre').value=''; $('#emit-wa').value=''; blurKb(); } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
   function playUrl(code){ return location.origin+location.pathname+'?t='+encodeURIComponent(code); }
   function premioUrl(code){ return location.origin+location.pathname+'?premio='+encodeURIComponent(code); }
