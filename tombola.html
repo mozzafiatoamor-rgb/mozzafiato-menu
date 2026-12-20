@@ -420,6 +420,7 @@
   function setMode(m){ MODE=m; try{ localStorage.setItem('mozza_tombola_modo',m); }catch(e){} STORE=(m==='nube'&&HAS_DON)?CloudStore:DemoStore; $('#modo-tag').textContent=(STORE===CloudStore?'☁ Nube':'📱 Demo'); }
 
   function toast(m,err){ const t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',err?3800:1900); }
+  function blurKb(){ try{ const a=document.activeElement; if(a&&a.blur&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) a.blur(); }catch(e){} }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function errMsg(e){ if(HAS_DON&&DON.textoError) return DON.textoError(e); return (e&&e.message)||String(e||'Error'); }
   const ERR_ES={ TICKET_NO_EXISTE:'Ese código de jugadas no existe.', SIN_JUGADAS_RESTANTES:'Ya usaste todas las jugadas de ese código.',
@@ -567,6 +568,7 @@
   sc.addEventListener('touchstart',scStart,{passive:false}); sc.addEventListener('touchmove',scMove,{passive:false}); sc.addEventListener('touchend',scEnd);
 
   function showResult(res, phoneMode){
+    blurKb();
     const card=$('#ov-card');
     if(res.win){
       confetti(230); sndWin();
@@ -671,7 +673,7 @@
     $('#ticket-err').textContent=''; $('#ticket-go').disabled=true;
     try{ const t=await STORE.ticketGet(code); if(t.error){ $('#ticket-err').textContent=mapErr(t.error); $('#ticket-go').disabled=false; return; } if(t.restantes<=0){ $('#ticket-err').textContent='Ese código ya no tiene jugadas.'; $('#ticket-go').disabled=false; return; } ticket={codigo:t.codigo,restantes:t.restantes}; }
     catch(e){ $('#ticket-err').textContent=errMsg(e); $('#ticket-go').disabled=false; return; }
-    $('#ticket-go').disabled=false; $('#ticket-box').style.display='none'; $('#game-zone').style.display='flex'; updateJug(); goChooser();
+    blurKb(); $('#ticket-go').disabled=false; $('#ticket-box').style.display='none'; $('#game-zone').style.display='flex'; updateJug(); goChooser();
   }
   $('#ticket-go').onclick=()=>startTicket($('#ticket-input').value);
   $('#ticket-input').addEventListener('keydown',e=>{ if(e.key==='Enter') startTicket($('#ticket-input').value); });
@@ -690,8 +692,8 @@
   $('#caja-pin-btn').onclick=async function(){ const v=$('#caja-pin').value.trim(); if(!v) return; this.disabled=true; $('#caja-pin-err').textContent=''; try{ const ok=await STORE.cajaPinOk(v); if(!ok){ $('#caja-pin-err').textContent='PIN incorrecto'; } else { cajaPin=v; try{ localStorage.setItem('mozza_tombola_cajapin_ok',v); }catch(e){} $('#caja-gate').classList.remove('on'); openCaja(); } }catch(e){ $('#caja-pin-err').textContent=errMsg(e); } this.disabled=false; };
   $('#caja-pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#caja-pin-btn').click(); });
   $('#caja-salir').onclick=()=>{ if(confirm('¿Cerrar la caja en este equipo?')){ cajaPin=null; try{ localStorage.removeItem('mozza_tombola_cajapin_ok'); }catch(e){} $('#caja').classList.remove('on'); } };
-  async function openCaja(){ $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
-  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { lastEmit={codigo:r.codigo,jugadas:r.jugadas}; $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(playUrl(r.codigo)); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
+  async function openCaja(){ blurKb(); $('#caja').classList.add('on'); $('#emit-out').classList.remove('on'); $('#rd-result').innerHTML=''; try{ const d=await STORE.configGet(); const nv=(d.config&&d.config.niveles)||{}; const ns=$('#emit-nivel'); ns.innerHTML=''; (Object.keys(nv).length?Object.keys(nv):['normal','vip','premium']).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Nivel: '+((nv[k]&&nv[k].label)||k); ns.appendChild(o); }); const fs=$('#emit-forzado'); fs.innerHTML='<option value="">Sin premio dirigido</option>'; (d.premios||[]).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent='Garantizar: '+(p.emoji||'')+' '+p.nombre; fs.appendChild(o); }); }catch(e){} }
+  $('#emit-btn').onclick=async function(){ const monto=$('#emit-monto').value,jug=$('#emit-jug').value; if(!monto&&!jug){ toast('Captura monto o jugadas',true); return; } this.disabled=true; try{ const r=await STORE.emitir(cajaPin,monto?+monto:null,jug?+jug:null,($('#emit-nivel').value||'normal'),($('#emit-forzado').value||null)); if(r.error){ toast(mapErr(r.error),true); if(r.error==='PIN_INCORRECTO'){ cajaPin=null; try{localStorage.removeItem('mozza_tombola_cajapin_ok');}catch(e){} $('#caja').classList.remove('on'); openCajaGate(); } } else { lastEmit={codigo:r.codigo,jugadas:r.jugadas}; $('#emit-code').textContent=r.codigo; $('#emit-jugtxt').textContent=r.jugadas+' jugada(s)'; $('#emit-qr').innerHTML=qrSvg(playUrl(r.codigo)); $('#emit-out').classList.add('on'); $('#emit-monto').value=''; $('#emit-jug').value=''; blurKb(); } }catch(e){ toast(errMsg(e),true); } this.disabled=false; };
   function playUrl(code){ return location.origin+location.pathname+'?t='+encodeURIComponent(code); }
   function premioUrl(code){ return location.origin+location.pathname+'?premio='+encodeURIComponent(code); }
   async function emitQrCanvas(code,jugadas,url){
@@ -732,7 +734,7 @@
   $('#adm-play').onclick=()=>{ $('#admin').classList.remove('on'); loadConfig().then(()=>resetTicket()); };
 
   let aPremios=[],aCfg={};
-  async function openAdmin(){ $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); const onv=$('#odds-nivel'); if(onv) onv.onchange=updateOdds; const pc=$('#pz-custom'); if(pc) pc.onclick=addPrizeCustom; const idb=$('#import-demo'); if(idb) idb.onclick=importDemo; const ta=$('#tr-add'); if(ta) ta.onclick=()=>{ aCfg.tramos=gatherTramos(); aCfg.tramos.push({min:0,jugadas:1}); renderTramos(); }; }catch(e){ toast(errMsg(e),true); } }
+  async function openAdmin(){ blurKb(); $('#admin').classList.add('on'); buildCatFilter(); renderCatalog(); try{ const d=await STORE.adminGet(); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); fillSettings(); const onv=$('#odds-nivel'); if(onv) onv.onchange=updateOdds; const pc=$('#pz-custom'); if(pc) pc.onclick=addPrizeCustom; const idb=$('#import-demo'); if(idb) idb.onclick=importDemo; const ta=$('#tr-add'); if(ta) ta.onclick=()=>{ aCfg.tramos=gatherTramos(); aCfg.tramos.push({min:0,jugadas:1}); renderTramos(); }; }catch(e){ toast(errMsg(e),true); } }
   async function addPrizeCustom(){ const nombre=prompt('Nombre del premio (fuera del menú):'); if(!nombre||!nombre.trim()) return; const emoji=(prompt('Emoji (opcional):','🎁')||'🎁').trim()||'🎁'; try{ const d=await STORE.premioUpsert({nombre:nombre.trim(),emoji:emoji,peso:10,stock_max:0,tamano:'mediano'}); aCfg=d.config; aPremios=d.premios||[]; renderPrizes(); toast('Premio agregado'); }catch(e){ toast(errMsg(e),true); } }
   async function importDemo(){
     if(STORE!==CloudStore){ toast('Cambia a modo ☁ Nube primero (en Ajustes)',true); return; }
