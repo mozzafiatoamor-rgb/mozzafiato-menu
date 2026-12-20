@@ -6,6 +6,7 @@
 
 -- 1) Columna: premio que se entrega cuando tocaría "sin premio"
 alter table public.tomb_config add column if not exists premio_consolacion uuid;
+alter table public.tomb_ganadores add column if not exists consolacion boolean not null default false;
 
 -- 2) Sorteo: si no gana nada y hay consolación disponible, la entrega (con código)
 create or replace function public.tomb_jugar(p_codigo text)
@@ -84,11 +85,16 @@ begin
     return jsonb_build_object('win', false, 'label', cfg.no_premio_label, 'restantes', rest);
   end if;
 
-  -- (f2) consolacion: se entrega SIN codigo ni registro (no se comparte en redes)
+  -- (f2) consolacion: se REGISTRA para caja, pero el cliente no recibe codigo ni comparte
   if is_cons then
     if chosen.stock_max > 0 then
       update public.tomb_premios set stock_left = greatest(0, stock_left-1) where id = chosen.id;
     end if;
+    loop cod := public.tomb_gen_code('MZ8');
+      begin insert into public.tomb_ganadores(codigo,premio_id,premio_nombre,emoji,ticket_id,consolacion)
+             values (cod, chosen.id, chosen.nombre, chosen.emoji, t.id, true); exit;
+      exception when unique_violation then end;
+    end loop;
     return jsonb_build_object('win', true, 'premio', chosen.nombre, 'emoji', chosen.emoji, 'consolacion', true, 'restantes', rest);
   end if;
 

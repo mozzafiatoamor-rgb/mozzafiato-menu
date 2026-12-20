@@ -55,13 +55,13 @@ begin
   end if;
   if t.id is not null then
     select coalesce(jsonb_agg(jsonb_build_object('codigo',x.codigo,'premio',x.premio_nombre,'emoji',x.emoji,
-             'entregado',x.entregado,'entregado_en',x.entregado_en,'ganado_en',x.ganado_en) order by x.ganado_en), '[]'::jsonb)
+             'entregado',x.entregado,'entregado_en',x.entregado_en,'ganado_en',x.ganado_en,'consolacion',x.consolacion) order by x.ganado_en), '[]'::jsonb)
       into prem from public.tomb_ganadores x where x.ticket_id = t.id;
     return jsonb_build_object('ticket', t.codigo, 'nombre', t.nombre, 'whatsapp', t.whatsapp, 'premios', prem);
   else
     return jsonb_build_object('ticket', null, 'nombre', null, 'whatsapp', null,
       'premios', jsonb_build_array(jsonb_build_object('codigo',g.codigo,'premio',g.premio_nombre,'emoji',g.emoji,
-                   'entregado',g.entregado,'entregado_en',g.entregado_en,'ganado_en',g.ganado_en)));
+                   'entregado',g.entregado,'entregado_en',g.entregado_en,'ganado_en',g.ganado_en,'consolacion',g.consolacion)));
   end if;
 end $$;
 
