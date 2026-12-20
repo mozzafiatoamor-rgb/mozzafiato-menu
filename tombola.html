@@ -416,9 +416,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=12"></script>
-<script src="cotizador-data.js?v=12"></script>
-<script src="donativos-comun.js?v=12"></script>
+<script src="vendor/qrcode.js?v=13"></script>
+<script src="cotizador-data.js?v=13"></script>
+<script src="donativos-comun.js?v=13"></script>
 <script>
 (function(){
   "use strict";
@@ -671,7 +671,7 @@
   }
   async function compartirFelicitacion(res){
     try{ STORE.marcarCompartido(res.codigo); }catch(e){}
-    const msg='🎉 ¡Gané '+res.premio+' en el 8º aniversario de Mozzafiato! 🎂☕ Síguenos: '+FB_PAGE+' #Mozzafiato8Años';
+    const msg='🎉 ¡Gané '+res.premio+' en el 8º aniversario de @Mozzafiato! 🎂☕ Etiquétalos y síguelos 👉 @Mozzafiato  '+FB_PAGE+'  #Mozzafiato8Años';
     try{
       const cv=await felicitacionCanvas(res); const blob=await new Promise(r=>cv.toBlob(r,'image/png',.95));
       const file=new File([blob],'felicitacion-mozzafiato.png',{type:'image/png'});
