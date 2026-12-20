@@ -400,9 +400,9 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="vendor/qrcode.js"></script>
-<script src="cotizador-data.js"></script>
-<script src="donativos-comun.js"></script>
+<script src="vendor/qrcode.js?v=4"></script>
+<script src="cotizador-data.js?v=4"></script>
+<script src="donativos-comun.js?v=4"></script>
 <script>
 (function(){
   "use strict";
@@ -417,7 +417,7 @@
   const EMOJIS=['🎁','☕','🍰','🥐','🧁','🍮','🍪','🥤','🍵','🧋','🍩','🥪','🫖','🍫','⭐','🎀'];
 
   let MODE=(function(){ try{ return localStorage.getItem('mozza_tombola_modo')||(HAS_DON?'nube':'demo'); }catch(e){ return HAS_DON?'nube':'demo'; } })();
-  function setMode(m){ MODE=m; try{ localStorage.setItem('mozza_tombola_modo',m); }catch(e){} STORE=(m==='nube'&&HAS_DON)?CloudStore:DemoStore; $('#modo-tag').textContent=(STORE===CloudStore?'☁ Nube':'📱 Demo'); }
+  function setMode(m){ MODE=m; try{ localStorage.setItem('mozza_tombola_modo',m); }catch(e){} STORE=(m==='nube'&&HAS_DON)?CloudStore:DemoStore; $('#modo-tag').textContent=(STORE===CloudStore?'☁ Nube':(MODE==='nube'&&!HAS_DON?'⚠️ Nube no cargó':'📱 Demo')); }
 
   function toast(m,err){ const t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',err?3800:1900); }
   function blurKb(){ try{ const a=document.activeElement; if(a&&a.blur&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) a.blur(); }catch(e){} }
@@ -783,7 +783,7 @@
   async function saveSettings(){ const p={titulo:$('#set-title').value,subtitulo:$('#set-sub').value,mecanica:(document.querySelector('#mech-opts input:checked')||{}).value||aCfg.mecanica,regla_monto:+$('#set-monto').value||0,regla_tope:+$('#set-tope').value||0,require_code:$('#set-code').checked,reset_diario:$('#set-reset').checked,no_premio_label:$('#np-label').value,no_premio_peso:+$('#np-weight').value||0,decay_on:$('#set-decay').checked,decay:(+$('#set-decayf').value||0),niveles:gatherNiveles(),tramos:gatherTramos()}; try{ const d=await STORE.configSet(p); aCfg=d.config; toast('Ajustes guardados'); }catch(e){ toast(errMsg(e),true); } }
   $('#set-save').onclick=saveSettings;
   $$('#mech-opts input').forEach(r=>r.addEventListener('change',()=>{ $$('#mech-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===r.value)); queueCfg(); }));
-  $$('#modo-opts input').forEach(r=>r.addEventListener('change',()=>{ setMode(r.value); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); toast('Modo: '+(MODE==='nube'?'Nube':'Demo')+'. Vuelve a entrar al panel.'); STORE.logout&&STORE.logout(); $('#admin').classList.remove('on'); }));
+  $$('#modo-opts input').forEach(r=>r.addEventListener('change',()=>{ setMode(r.value); $$('#modo-opts label').forEach(l=>l.classList.toggle('sel',l.dataset.v===MODE)); if(r.value==='nube'&&!HAS_DON){ alert('⚠️ La nube no cargó en este dispositivo (archivo viejo en caché). Cierra el navegador por completo, borra los datos del sitio y vuelve a abrir con el QR. Si sigue igual, avísame.'); return; } toast('Modo: '+(MODE==='nube'?'Nube':'Demo')+'. Vuelve a entrar al panel.'); STORE.logout&&STORE.logout(); $('#admin').classList.remove('on'); }));
 
   let winCache=[];
   async function renderWinners(){ let w=[]; try{ w=await STORE.ganadores()||[]; }catch(e){ toast(errMsg(e),true); } const entregados=w.filter(x=>x.entregado).length,today=new Date().toDateString(),hoy=w.filter(x=>new Date(x.ganado_en).toDateString()===today).length; $('#win-stat').innerHTML='<div class="ws"><div class="n">'+w.length+'</div><div class="l">Ganados</div></div><div class="ws"><div class="n">'+hoy+'</div><div class="l">Hoy</div></div><div class="ws"><div class="n">'+entregados+'</div><div class="l">Entregados</div></div><div class="ws"><div class="n">'+(w.length-entregados)+'</div><div class="l">Pendientes</div></div>'; const tb=$('#win-table'); if(!w.length){ tb.innerHTML='<div class="empty">Sin ganadores aún.</div>'; winCache=[]; return; } winCache=w; tb.innerHTML='<table class="wins"><thead><tr><th>Código</th><th>Premio</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>'+w.slice(0,300).map(x=>'<tr><td class="code">'+esc(x.codigo)+'</td><td>'+esc(x.emoji||'')+' '+esc(x.premio_nombre)+'</td><td>'+esc(fechaHora(x.ganado_en))+'</td><td>'+(x.entregado?'<span style="color:var(--f5)">✅</span>':'<span style="color:var(--text-soft)">⏳</span>')+'</td></tr>').join('')+'</tbody></table>'; }
