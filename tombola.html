@@ -33,8 +33,8 @@
   button{font-family:var(--serif); cursor:pointer; border:none}
   input,select{font-family:var(--serif); color:var(--text)}
 
-  #confetti{position:fixed; inset:0; z-index:90; pointer-events:none}
-  .balloons{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  #confetti{position:fixed; top:0; left:0; right:0; bottom:0; z-index:90; pointer-events:none}
+  .balloons{position:fixed; top:0; left:0; right:0; bottom:0; z-index:0; pointer-events:none; overflow:hidden}
   .balloon{position:absolute; bottom:-120px; border-radius:50% 50% 48% 48%; opacity:.55; animation:floatUp linear infinite; will-change:transform; -webkit-backface-visibility:hidden; backface-visibility:hidden}
   .balloon::after{content:''; position:absolute; bottom:-8px; left:50%; width:1px; height:34px; background:rgba(94,79,48,.35)}
   @keyframes floatUp{ from{ transform:translate3d(0,0,0) rotate(0deg); } to{ transform:translate3d(0,-115vh,0) rotate(8deg); } }
@@ -84,14 +84,14 @@
   .wheel-ptr{position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:5; width:0; height:0; border-left:19px solid transparent; border-right:19px solid transparent; border-top:30px solid var(--f1); filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
   .spin-row{margin-top:20px; display:flex; gap:12px; align-items:center}
   .scratch-wrap{position:relative; width:min(90vw,420px); height:260px; margin:10px auto 0; border-radius:20px; overflow:hidden; box-shadow:0 12px 34px rgba(58,48,32,.26); border:3px solid var(--gold-dark)}
-  .scratch-prize{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #fff, #f6eedd); padding:16px}
+  .scratch-prize{position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #fff, #f6eedd); padding:16px}
   .scratch-prize .sp-emoji{font-size:4rem}
   .scratch-prize .sp-name{font-family:var(--display); font-size:1.5rem; color:var(--gold-dark); margin-top:6px}
   .scratch-prize .sp-sub{font-size:.85rem; color:var(--text-soft); margin-top:3px}
-  #scratch-canvas{position:absolute; inset:0; touch-action:none}
+  #scratch-canvas{position:absolute; top:0; left:0; right:0; bottom:0; touch-action:none}
   .scratch-hint{text-align:center; color:var(--text-soft); font-size:.9rem; margin-top:12px; font-style:italic}
 
-  .ov{position:fixed; inset:0; z-index:100; background:rgba(58,48,32,.62); display:none; align-items:center; justify-content:center; padding:18px}
+  .ov{position:fixed; top:0; left:0; right:0; bottom:0; z-index:100; background:rgba(58,48,32,.62); display:none; align-items:center; justify-content:center; padding:18px}
   .ov.on{display:flex}
   .ov-card{background:var(--white); border-radius:26px; width:100%; max-width:410px; padding:26px 24px; text-align:center; box-shadow:0 26px 70px rgba(0,0,0,.4); animation:pop .35s cubic-bezier(.2,1.3,.5,1); max-height:94vh; overflow:auto}
   @keyframes pop{ from{ transform:scale(.7); opacity:0 } to{ transform:scale(1); opacity:1 } }
@@ -117,7 +117,7 @@
   .gear{position:fixed; bottom:14px; right:14px; z-index:50; width:44px; height:44px; border-radius:50%; background:rgba(94,79,48,.14); color:var(--gold-dark); font-size:1.3rem; display:flex; align-items:center; justify-content:center; border:1px solid var(--line)}
   .modo-tag{position:fixed; bottom:16px; left:14px; z-index:50; font-size:.68rem; color:var(--text-soft); background:rgba(255,255,255,.6); border:1px solid var(--line); border-radius:20px; padding:3px 10px}
 
-  .screen{position:fixed; inset:0; z-index:120; background:var(--bg); display:none; flex-direction:column; overflow:auto}
+  .screen{position:fixed; top:0; left:0; right:0; bottom:0; z-index:120; background:var(--bg); display:none; flex-direction:column; overflow:auto}
   .screen.on{display:flex}
   .scr-center{margin:auto; width:100%; max-width:380px; padding:24px; text-align:center}
   .scr-center .g-title{font-family:var(--script); font-size:2rem; color:var(--gold-dark)}
@@ -197,7 +197,7 @@
   .emit-out .big-code{font-family:var(--display); font-weight:800; font-size:2rem; color:var(--gold-dark); letter-spacing:.1em}
   .emit-out .qr{width:160px; height:160px; margin:10px auto; background:#fff; padding:8px; border:1px solid var(--line); border-radius:10px}
   .emit-out .qr svg{width:100%; height:100%}
-  .menu-pop{position:fixed; inset:0; z-index:115; background:rgba(58,48,32,.5); display:none; align-items:center; justify-content:center; padding:20px}
+  .menu-pop{position:fixed; top:0; left:0; right:0; bottom:0; z-index:115; background:rgba(58,48,32,.5); display:none; align-items:center; justify-content:center; padding:20px}
   .menu-pop.on{display:flex}
   .menu-pop .mp{background:var(--white); border-radius:18px; padding:14px; width:100%; max-width:280px}
   .menu-pop .mp button{display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:12px; background:var(--bg); margin-bottom:10px; font-size:1rem; color:var(--text); text-align:left}
