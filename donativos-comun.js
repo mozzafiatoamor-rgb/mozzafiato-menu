@@ -437,6 +437,7 @@
   }
 
   global.DON = {
+    SB_URL: SB_URL, SB_ANON: SB_ANON,
     MOZZA: MOZZA, CONDICIONES_DEFAULT: CONDICIONES_DEFAULT, NORMAS: NORMAS, notaExtra: notaExtra, normasHtml: normasHtml,
     rpc: rpc, login: login, logout: logout, getSesion: getSesion, tokenVigente: tokenVigente,
     textoError: textoError, dinero: dinero, fecha: fecha, fechaCorta: fechaCorta, fechaHora: fechaHora,

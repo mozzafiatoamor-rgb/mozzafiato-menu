@@ -233,11 +233,21 @@
   <div class="play-sub" id="play-sub">Gira, gana y celebra con nosotros</div>
 
   <div class="ticket-box" id="ticket-box">
-    <h3>🎟️ Tu código de jugadas</h3>
-    <p>Pídelo en caja con tu consumo. Escríbelo aquí para jugar.</p>
-    <input id="ticket-input" placeholder="JUG-XXXX" autocomplete="off">
-    <button class="btn-big" id="ticket-go" style="width:100%">Empezar a jugar</button>
-    <div class="err" id="ticket-err"></div>
+    <div id="pos-wrap">
+      <h3>🎟️ Juega con tu ticket</h3>
+      <p>Escribe el número de tu ticket (recibo) y tus datos para obtener tus jugadas.</p>
+      <input id="pos-ticket" placeholder="Número de ticket" autocomplete="off" inputmode="numeric" style="margin-bottom:8px">
+      <input id="pos-nombre" placeholder="Tu nombre" autocomplete="name" style="margin-bottom:8px">
+      <input id="pos-cel" placeholder="Tu celular / WhatsApp" inputmode="numeric" autocomplete="tel" style="margin-bottom:8px">
+      <button class="btn-big" id="pos-go" style="width:100%">Obtener mis jugadas 🎉</button>
+      <div class="err" id="pos-err"></div>
+    </div>
+    <div id="alt-code" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+      <p style="font-size:.84rem;color:var(--text-soft);margin-bottom:6px">¿Ya tienes un código de caja?</p>
+      <input id="ticket-input" placeholder="JUG-XXXX" autocomplete="off">
+      <button class="btn-big" id="ticket-go" style="width:100%;margin-top:6px">Jugar con mi código</button>
+      <div class="err" id="ticket-err"></div>
+    </div>
   </div>
 
   <div id="game-zone" style="width:100%; display:none; flex-direction:column; align-items:center">
@@ -416,9 +426,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=15"></script>
-<script src="cotizador-data.js?v=15"></script>
-<script src="donativos-comun.js?v=15"></script>
+<script src="vendor/qrcode.js?v=16"></script>
+<script src="cotizador-data.js?v=16"></script>
+<script src="donativos-comun.js?v=16"></script>
 <script>
 (function(){
   "use strict";
@@ -711,6 +721,22 @@
   $('#spin-btn').onclick=spin; $('#rasp-new').onclick=newScratch;
   $('#salir-ticket').onclick=()=>resetTicket();
   function resetTicket(){ ticket=null; $('#game-zone').style.display='none'; $('#ticket-box').style.display='block'; $('#ticket-input').value=''; $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); }
+  function mapPosErr(e){ return ({ FALTA_TICKET:'Escribe el número de tu ticket.', TICKET_NO_ENCONTRADO:'No encontramos ese ticket. Revisa el número.', TICKET_YA_USADO:'Ese ticket ya se usó para jugar.', SIN_JUGADAS:'Tu consumo no alcanza para una jugada.', NO_ES_VENTA:'Ese ticket no es una venta.', TICKET_CANCELADO:'Ese ticket está cancelado.', LOYVERSE_ERROR:'No pudimos validar tu ticket. Intenta de nuevo.', LOYVERSE_SIN_CONEXION:'No pudimos conectar. Intenta de nuevo.', DB_SIN_CONEXION:'No pudimos conectar. Intenta de nuevo.', CONFIG:'Falta configurar el sistema. Avisa a caja.' })[e]||'No se pudo. Intenta de nuevo.'; }
+  async function canjearPos(){
+    const num=($('#pos-ticket').value||'').trim(), nom=($('#pos-nombre').value||'').trim(), cel=($('#pos-cel').value||'').trim();
+    $('#pos-err').textContent='';
+    if(!num){ $('#pos-err').textContent='Escribe el número de tu ticket.'; return; }
+    const SUPA_URL=(window.DON&&DON.SB_URL)||'', SUPA_ANON=(window.DON&&DON.SB_ANON)||'';
+    if(!SUPA_URL){ $('#pos-err').textContent='No disponible en este momento.'; return; }
+    const btn=$('#pos-go'); btn.disabled=true; btn.textContent='Buscando tu ticket…'; blurKb();
+    try{
+      const r=await fetch(SUPA_URL+'/functions/v1/loyverse-ticket',{ method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+SUPA_ANON,'apikey':SUPA_ANON}, body:JSON.stringify({receipt_number:num,nombre:nom,whatsapp:cel}) });
+      const d=await r.json();
+      if(d&&d.error){ $('#pos-err').textContent=mapPosErr(d.error); btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; return; }
+      if(!d||!d.codigo){ $('#pos-err').textContent='No se pudo obtener tus jugadas. Intenta de nuevo.'; btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; return; }
+      $('#ticket-input').value=d.codigo; startTicket(d.codigo);
+    }catch(e){ $('#pos-err').textContent='No hay conexión. Intenta de nuevo.'; btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; }
+  }
   async function startTicket(code){
     code=String(code||'').trim().toUpperCase(); if(code&&!/^JUG-/.test(code)&&/^[A-Z0-9]{4}$/.test(code)) code='JUG-'+code;
     if(!code){ $('#ticket-err').textContent='Escribe tu código'; return; }
@@ -720,6 +746,7 @@
     blurKb(); $('#ticket-go').disabled=false; $('#ticket-box').style.display='none'; $('#game-zone').style.display='flex'; updateJug(); goChooser();
   }
   $('#ticket-go').onclick=()=>startTicket($('#ticket-input').value);
+  { const pg=$('#pos-go'); if(pg) pg.onclick=canjearPos; const pc=$('#pos-cel'); if(pc) pc.addEventListener('keydown',e=>{ if(e.key==='Enter') canjearPos(); }); }
   $('#ticket-input').addEventListener('keydown',e=>{ if(e.key==='Enter') startTicket($('#ticket-input').value); });
 
   $('#gear').onclick=()=>$('#menu-pop').classList.add('on');
@@ -838,7 +865,7 @@
   $('#win-delsel').onclick=async()=>{ const codes=[].slice.call(document.querySelectorAll('.win-chk:checked')).map(c=>c.dataset.code); if(!codes.length){ toast('Selecciona al menos uno'); return; } if(confirm('¿Borrar '+codes.length+' código(s) seleccionado(s)?')){ try{ await STORE.ganadoresDelMany(codes); toast('Borrados'); renderWinners(); }catch(e){ toast(errMsg(e),true); } } };
   $('#win-export').onclick=()=>{ if(!winCache.length){ toast('Sin datos'); return; } const csv='Codigo,Premio,Fecha,Estado\n'+winCache.map(w=>'"'+w.codigo+'","'+String(w.premio_nombre).replace(/"/g,'""')+'","'+fechaHora(w.ganado_en)+'","'+(w.entregado?'Entregado':'Pendiente')+'"').join('\n'); const b=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='ganadores-tombola.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 
-    (async function init(){ await loadConfig(); const params=new URLSearchParams(location.search); const pr=params.get('premio'); if(pr){ showPremioPage(pr); return; } const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
+    (async function init(){ await loadConfig(); if(!HAS_DON){ var _pw=document.getElementById('pos-wrap'); if(_pw) _pw.style.display='none'; var _ac=document.getElementById('alt-code'); if(_ac){ _ac.style.borderTop='none'; _ac.style.marginTop='0'; _ac.style.paddingTop='0'; } } const params=new URLSearchParams(location.search); const pr=params.get('premio'); if(pr){ showPremioPage(pr); return; } const t=params.get('t')||params.get('ticket'); if(t){ $('#ticket-input').value=t; startTicket(t); } })();
 })();
 </script>
 </body>
