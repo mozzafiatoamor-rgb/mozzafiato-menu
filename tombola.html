@@ -237,8 +237,8 @@
       <h3>🎟️ Juega con tu ticket</h3>
       <p>Escribe el número de tu ticket (recibo) y tus datos para obtener tus jugadas.</p>
       <input id="pos-ticket" placeholder="Número de ticket" autocomplete="off" inputmode="numeric" style="margin-bottom:8px">
-      <input id="pos-nombre" placeholder="Tu nombre" autocomplete="name" style="margin-bottom:8px">
-      <input id="pos-cel" placeholder="Tu celular / WhatsApp" inputmode="numeric" autocomplete="tel" style="margin-bottom:8px">
+      <input id="pos-nombre" placeholder="Tu nombre" autocomplete="name" style="margin-bottom:8px;text-transform:none;letter-spacing:normal;font-size:1rem;text-align:left">
+      <input id="pos-cel" placeholder="Tu celular / WhatsApp" inputmode="numeric" autocomplete="tel" style="margin-bottom:8px;text-transform:none;letter-spacing:normal;font-size:1rem;text-align:left">
       <button class="btn-big" id="pos-go" style="width:100%">Obtener mis jugadas 🎉</button>
       <div class="err" id="pos-err"></div>
     </div>
@@ -426,9 +426,9 @@
 <div class="toast" id="toast"></div>
 
 <script>(function(){window.__scriptErrs=[];window.addEventListener("error",function(e){try{if(e&&e.filename){window.__scriptErrs.push((e.message||"error")+" | "+String(e.filename).split("/").pop()+":"+(e.lineno||"?"));}}catch(_){}} ,true);})();</script>
-<script src="vendor/qrcode.js?v=16"></script>
-<script src="cotizador-data.js?v=16"></script>
-<script src="donativos-comun.js?v=16"></script>
+<script src="vendor/qrcode.js?v=17"></script>
+<script src="cotizador-data.js?v=17"></script>
+<script src="donativos-comun.js?v=17"></script>
 <script>
 (function(){
   "use strict";
@@ -720,7 +720,7 @@
   $$('.back-btn').forEach(b=>b.onclick=()=>{ if(cfg.mecanica==='ambas'){ $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); $('#chooser').style.display='flex'; } });
   $('#spin-btn').onclick=spin; $('#rasp-new').onclick=newScratch;
   $('#salir-ticket').onclick=()=>resetTicket();
-  function resetTicket(){ ticket=null; $('#game-zone').style.display='none'; $('#ticket-box').style.display='block'; $('#ticket-input').value=''; $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); }
+  function resetTicket(){ ticket=null; $('#game-zone').style.display='none'; $('#ticket-box').style.display='block'; $('#ticket-input').value=''; $('#stage-ruleta').classList.remove('on'); $('#stage-rasp').classList.remove('on'); var _pg=document.getElementById('pos-go'); if(_pg){ _pg.disabled=false; _pg.textContent='Obtener mis jugadas 🎉'; } var _pe=document.getElementById('pos-err'); if(_pe) _pe.textContent=''; }
   function mapPosErr(e){ return ({ FALTA_TICKET:'Escribe el número de tu ticket.', TICKET_NO_ENCONTRADO:'No encontramos ese ticket. Revisa el número.', TICKET_YA_USADO:'Ese ticket ya se usó para jugar.', SIN_JUGADAS:'Tu consumo no alcanza para una jugada.', NO_ES_VENTA:'Ese ticket no es una venta.', TICKET_CANCELADO:'Ese ticket está cancelado.', LOYVERSE_ERROR:'No pudimos validar tu ticket. Intenta de nuevo.', LOYVERSE_SIN_CONEXION:'No pudimos conectar. Intenta de nuevo.', DB_SIN_CONEXION:'No pudimos conectar. Intenta de nuevo.', CONFIG:'Falta configurar el sistema. Avisa a caja.' })[e]||'No se pudo. Intenta de nuevo.'; }
   async function canjearPos(){
     const num=($('#pos-ticket').value||'').trim(), nom=($('#pos-nombre').value||'').trim(), cel=($('#pos-cel').value||'').trim();
@@ -734,7 +734,7 @@
       const d=await r.json();
       if(d&&d.error){ $('#pos-err').textContent=mapPosErr(d.error); btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; return; }
       if(!d||!d.codigo){ $('#pos-err').textContent='No se pudo obtener tus jugadas. Intenta de nuevo.'; btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; return; }
-      $('#ticket-input').value=d.codigo; startTicket(d.codigo);
+      $('#pos-go').disabled=false; $('#pos-go').textContent='Obtener mis jugadas 🎉'; $('#ticket-input').value=d.codigo; startTicket(d.codigo);
     }catch(e){ $('#pos-err').textContent='No hay conexión. Intenta de nuevo.'; btn.disabled=false; btn.textContent='Obtener mis jugadas 🎉'; }
   }
   async function startTicket(code){
